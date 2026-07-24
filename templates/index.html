@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Product Shark 🦈 | E-Com Opportunity Analytics</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --shark-dark: #0f172a;
+            --shark-cyan: #0284c7;
+            --shark-accent: #38bdf8;
+        }
+        body { background-color: #f1f5f9; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        .navbar-shark { background-color: var(--shark-dark); color: #fff; }
+        .card { border: none; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
+        .score-badge { font-size: 1.05rem; font-weight: 700; border-radius: 8px; }
+        .btn-shark { background-color: var(--shark-cyan); color: white; font-weight: 600; border: none; }
+        .btn-shark:hover { background-color: #0369a1; color: white; }
+        .btn-bookmark { border: 1px solid var(--shark-cyan); color: var(--shark-cyan); transition: all 0.2s; }
+        .btn-bookmark:hover { background-color: var(--shark-cyan); color: white; }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-shark px-4 py-3 mb-4 shadow-sm">
+        <div class="container-fluid d-flex justify-content-between align-items-center">
+            <span class="navbar-brand text-white fw-bold fs-3 mb-0">
+                🦈 PRODUCT SHARK <span class="fs-6 fw-normal text-info ms-2">E-Commerce Opportunity Finder</span>
+            </span>
+            <button class="btn btn-outline-info text-white position-relative" data-bs-toggle="modal" data-bs-target="#bookmarkModal" onclick="renderBookmarks()">
+                🦈 My Bookmarks
+                <span id="bookmarkCount" class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">0</span>
+            </button>
+        </div>
+    </nav>
+
+    <div class="container-fluid px-4">
+        <div class="row g-3 mb-4">
+            <div class="col-md-3">
+                <div class="card p-3 border-start border-primary border-4">
+                    <small class="text-muted fw-semibold">Total Catalog Items</small>
+                    <h3 class="mb-0 fw-bold text-dark">{{ summary.total_products }}</h3>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card p-3 border-start border-success border-4">
+                    <small class="text-muted fw-semibold">Matching Products</small>
+                    <h3 class="mb-0 fw-bold text-success">{{ summary.filtered_count }}</h3>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card p-3 border-start border-warning border-4">
+                    <small class="text-muted fw-semibold">Avg Opportunity Score</small>
+                    <h3 class="mb-0 fw-bold text-warning">{{ summary.avg_opportunity_score }} / 100</h3>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card p-3 border-start border-info border-4">
+                    <small class="text-muted fw-semibold">Avg Filtered Price</small>
+                    <h3 class="mb-0 fw-bold text-info">${{ summary.avg_price }}</h3>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-lg-4">
+                <div class="card p-4 mb-4">
+                    <h5 class="fw-bold mb-3 text-dark">🎯 Prescriptive Filters</h5>
+                    <form method="POST" action="/">
+                        <div class="mb-2">
+                            <label class="form-label fw-semibold">Niche Category</label>
+                            <select name="category" class="form-select">
+                                <option value="All" {% if form_data.category == 'All' %}selected{% endif %}>All Categories</option>
+                                {% for cat in categories %}
+                                    <option value="{{ cat }}" {% if form_data.category == cat %}selected{% endif %}>{{ cat }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="row g-2 mb-2">
+                            <div class="col-6">
+                                <label class="form-label fw-semibold">Min Price ($)</label>
+                                <input type="number" step="0.5" name="min_price" class="form-control" value="{{ form_data.min_price }}">
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label fw-semibold">Max Price ($)</label>
+                                <input type="number" step="0.5" name="max_price" class="form-control" value="{{ form_data.max_price }}">
+                            </div>
+                        </div>
+
+                        <div class="row g-2 mb-2">
+                            <div class="col-6">
+                                <label class="form-label fw-semibold">Min Stars</label>
+                                <input type="number" step="0.1" min="0" max="5" name="min_rating" class="form-control" value="{{ form_data.min_rating }}">
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label fw-semibold">Min Reviews</label>
+                                <input type="number" name="min_reviews" class="form-control" value="{{ form_data.min_reviews }}">
+                            </div>
+                        </div>
+
+                        <div class="row g-2 mb-2">
+                            <div class="col-6">
+                                <label class="form-label fw-semibold">Max Bought/Mo</label>
+                                <input type="number" name="max_bought" class="form-control" value="{{ form_data.max_bought }}">
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label fw-semibold">Min Discount %</label>
+                                <input type="number" step="0.05" min="0" max="1" name="min_discount" class="form-control" value="{{ form_data.min_discount }}">
+                            </div>
+                        </div>
+
+                        <div class="row g-2 mb-3">
+                            <div class="col-6">
+                                <label class="form-label fw-semibold">Best Seller</label>
+                                <select name="bestseller" class="form-select">
+                                    <option value="all" {% if form_data.bestseller == 'all' %}selected{% endif %}>All</option>
+                                    <option value="yes" {% if form_data.bestseller == 'yes' %}selected{% endif %}>Only Best Sellers</option>
+                                    <option value="no" {% if form_data.bestseller == 'no' %}selected{% endif %}>Exclude Best Sellers</option>
+                                </select>
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label fw-semibold">Min Score</label>
+                                <input type="number" name="min_score" class="form-control" value="{{ form_data.min_score }}">
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Limit Results (Top-K)</label>
+                            <input type="number" name="top_k" class="form-control" value="{{ form_data.top_k }}">
+                        </div>
+
+                        <button type="submit" class="btn btn-shark w-100 py-2">Apply Shark Filters</button>
+                    </form>
+                </div>
+
+                <div class="card p-4">
+                    <h5 class="fw-bold mb-3 text-dark">🔮 Predict Demand (ML Model)</h5>
+                    <form method="POST" action="/">
+                        <input type="hidden" name="predict_sales" value="1">
+                        <div class="mb-2">
+                            <label class="form-label small fw-semibold">Price ($)</label>
+                            <input type="number" step="0.01" name="pred_price" class="form-control form-control-sm" value="29.99">
+                        </div>
+                        <div class="mb-2">
+                            <label class="form-label small fw-semibold">Stars</label>
+                            <input type="number" step="0.1" name="pred_stars" class="form-control form-control-sm" value="4.7">
+                        </div>
+                        <div class="mb-2">
+                            <label class="form-label small fw-semibold">Reviews</label>
+                            <input type="number" name="pred_reviews" class="form-control form-control-sm" value="500">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold">Discount %</label>
+                            <input type="number" step="0.05" name="pred_discount" class="form-control form-control-sm" value="0.15">
+                        </div>
+                        <button type="submit" class="btn btn-success w-100 py-2">Predict Monthly Demand</button>
+                    </form>
+                    {% if prediction is not none %}
+                        <div class="alert alert-info mt-3 mb-0 text-center fw-bold">
+                            Predicted Demand: {{ prediction }} units/mo
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="col-lg-8">
+                <div class="row g-3 mb-4">
+                    <div class="col-md-6">
+                        <div class="card p-3 h-100">
+                            <h6 class="fw-bold mb-2">📊 Top Categories by Revenue</h6>
+                            <canvas id="categoryChart" height="180"></canvas>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="card p-3 h-100">
+                            <h6 class="fw-bold mb-2">📈 Price vs. Monthly Sales Units</h6>
+                            <canvas id="scatterChart" height="180"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card p-4">
+                    <h5 class="fw-bold mb-3 text-dark">🔥 Ranked Killer Products</h5>
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th>Score</th>
+                                    <th>Product Title</th>
+                                    <th>Price</th>
+                                    <th>Rating</th>
+                                    <th>Bought/Mo</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for item in products %}
+                                <tr>
+                                    <td>
+                                        <span class="badge bg-success score-badge">{{ item.opportunity_score }}</span>
+                                    </td>
+                                    <td>
+                                        {% if item.productURL and item.productURL != '#' %}
+                                            <a href="{{ item.productURL }}" target="_blank" class="text-decoration-none text-dark fw-semibold">
+                                                {{ item.title[:50] }}...
+                                            </a>
+                                        {% else %}
+                                            <span class="fw-semibold">{{ item.title[:50] }}...</span>
+                                        {% endif %}
+                                        <br><small class="text-muted">{{ item.category }}</small>
+                                        {% if item.isBestSeller %}
+                                            <span class="badge bg-warning text-dark ms-1">Best Seller</span>
+                                        {% endif %}
+                                    </td>
+                                    <td class="fw-bold">${{ "%.2f"|format(item.price) }}</td>
+                                    <td>⭐ {{ item.stars }} <small class="text-muted">({{ item.reviews }})</small></td>
+                                    <td>{{ item.boughtInLastMonth }}</td>
+                                    <td>
+                                        <button class="btn btn-sm btn-bookmark" 
+                                                onclick="addBookmark('{{ item.asin }}', '{{ item.title|replace("'", "")|replace('"', '') }}', '{{ item.price }}', '{{ item.stars }}', '{{ item.productURL }}')">
+                                            🦈 Bookmark
+                                        </button>
+                                    </td>
+                                </tr>
+                                {% else %}
+                                <tr>
+                                    <td colspan="6" class="text-center text-muted py-4">
+                                        No products matched your exact filters. Try broadening your criteria.
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="bookmarkModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header bg-dark text-white">
+                    <h5 class="modal-title fw-bold">🦈 My Bookmarked Products ("Shark Tank")</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div id="bookmarkList" class="table-responsive">
+                        </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-danger" onclick="clearAllBookmarks()">Clear All</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // --- Visualisation 1: Category Bar Chart ---
+        const ctxCat = document.getElementById('categoryChart').getContext('2d');
+        new Chart(ctxCat, {
+            type: 'bar',
+            data: {
+                labels: {{ cat_chart.labels | tojson }},
+                datasets: [{
+                    label: 'Est. Revenue ($)',
+                    data: {{ cat_chart.data | tojson }},
+                    backgroundColor: 'rgba(2, 132, 199, 0.7)',
+                    borderColor: 'rgba(2, 132, 199, 1)',
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: { legend: { display: false } },
+                scales: { y: { beginAtZero: true } }
+            }
+        });
+
+        // --- Visualisation 2: Price vs Demand Scatter Plot ---
+        const ctxScatter = document.getElementById('scatterChart').getContext('2d');
+        const scatterRaw = {{ scatter_chart | tojson }};
+        new Chart(ctxScatter, {
+            type: 'scatter',
+            data: {
+                datasets: [{
+                    label: 'Products',
+                    data: scatterRaw,
+                    backgroundColor: 'rgba(234, 179, 8, 0.7)'
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    tooltip: {
+                        callbacks: {
+                            label: function(ctx) {
+                                let point = ctx.raw;
+                                return `${point.title}: $${point.x} | ${point.y} sales/mo`;
+                            }
+                        }
+                    },
+                    legend: { display: false }
+                },
+                scales: {
+                    x: { title: { display: true, text: 'Price ($)' }, beginAtZero: true },
+                    y: { title: { display: true, text: 'Monthly Sales Units' }, beginAtZero: true }
+                }
+            }
+        });
+
+        // --- Bookmarking (Local Storage) Engine ---
+        function getBookmarks() {
+            return JSON.parse(localStorage.getItem('shark_bookmarks') || '[]');
+        }
+
+        function updateBookmarkBadge() {
+            const bookmarks = getBookmarks();
+            document.getElementById('bookmarkCount').innerText = bookmarks.length;
+        }
+
+        function addBookmark(asin, title, price, stars, url) {
+            let bookmarks = getBookmarks();
+            if (!bookmarks.some(item => item.asin === asin)) {
+                bookmarks.push({ asin, title, price, stars, url });
+                localStorage.setItem('shark_bookmarks', JSON.stringify(bookmarks));
+                updateBookmarkBadge();
+                alert(`Added to Bookmarks!`);
+            } else {
+                alert(`Product is already bookmarked.`);
+            }
+        }
+
+        function removeBookmark(asin) {
+            let bookmarks = getBookmarks();
+            bookmarks = bookmarks.filter(item => item.asin !== asin);
+            localStorage.setItem('shark_bookmarks', JSON.stringify(bookmarks));
+            updateBookmarkBadge();
+            renderBookmarks();
+        }
+
+        function clearAllBookmarks() {
+            localStorage.removeItem('shark_bookmarks');
+            updateBookmarkBadge();
+            renderBookmarks();
+        }
+
+        function renderBookmarks() {
+            const bookmarks = getBookmarks();
+            const container = document.getElementById('bookmarkList');
+            if (bookmarks.length === 0) {
+                container.innerHTML = `<p class="text-center text-muted py-3">No products bookmarked yet. Click "🦈 Bookmark" on any product in the results table.</p>`;
+                return;
+            }
+
+            let html = `
+                <table class="table align-middle">
+                    <thead>
+                        <tr>
+                            <th>Product</th>
+                            <th>Price</th>
+                            <th>Rating</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+            `;
+            bookmarks.forEach(item => {
+                html += `
+                    <tr>
+                        <td>
+                            <a href="${item.url}" target="_blank" class="fw-semibold text-dark text-decoration-none">${item.title.substring(0, 50)}...</a>
+                        </td>
+                        <td>$${item.price}</td>
+                        <td>⭐ ${item.stars}</td>
+                        <td>
+                            <button class="btn btn-sm btn-danger" onclick="removeBookmark('${item.asin}')">Remove</button>
+                        </td>
+                    </tr>
+                `;
+            });
+            html += `</tbody></table>`;
+            container.innerHTML = html;
+        }
+
+        // Initialize badge count on load
+        document.addEventListener('DOMContentLoaded', updateBookmarkBadge);
+    </script>
+</body>
+</html>
