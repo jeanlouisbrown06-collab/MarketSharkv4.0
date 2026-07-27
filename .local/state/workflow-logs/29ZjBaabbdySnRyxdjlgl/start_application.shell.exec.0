@@ -1,0 +1,73 @@
+ * Serving Flask app 'app'
+ * Debug mode: on
+[31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on all addresses (0.0.0.0)
+ * Running on http://127.0.0.1:5000
+ * Running on http://172.24.0.2:5000
+[33mPress CTRL+C to quit[0m
+ * Restarting with stat
+ * Debugger is active!
+ * Debugger PIN: 126-665-735
+127.0.0.1 - - [24/Jul/2026 23:16:28] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [24/Jul/2026 23:16:28] "GET /catalog?category=All&search=&page=1 HTTP/1.1" 200 -
+127.0.0.1 - - [24/Jul/2026 23:16:36] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [24/Jul/2026 23:16:36] "GET /catalog?category=All&search=&page=1 HTTP/1.1" 200 -
+127.0.0.1 - - [24/Jul/2026 23:16:36] "[33mGET /favicon.ico HTTP/1.1[0m" 404 -
+127.0.0.1 - - [24/Jul/2026 23:18:29] "GET /catalog?category=All&search=&page=2 HTTP/1.1" 200 -
+127.0.0.1 - - [24/Jul/2026 23:18:30] "GET /catalog?category=All&search=&page=3 HTTP/1.1" 200 -
+127.0.0.1 - - [24/Jul/2026 23:18:32] "GET /catalog?category=All&search=&page=4 HTTP/1.1" 200 -
+127.0.0.1 - - [24/Jul/2026 23:18:35] "GET /catalog?category=All&search=&page=5 HTTP/1.1" 200 -
+127.0.0.1 - - [24/Jul/2026 23:18:36] "GET /catalog?category=All&search=&page=6 HTTP/1.1" 200 -
+127.0.0.1 - - [24/Jul/2026 23:18:52] "POST /buy_inventory HTTP/1.1" 200 -
+127.0.0.1 - - [24/Jul/2026 23:18:54] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [24/Jul/2026 23:18:54] "GET /catalog?category=All&search=&page=1 HTTP/1.1" 200 -
+127.0.0.1 - - [24/Jul/2026 23:18:56] "GET /catalog?category=All&search=&page=545 HTTP/1.1" 200 -
+127.0.0.1 - - [24/Jul/2026 23:18:59] "GET /catalog?category=All&search=&page=543 HTTP/1.1" 200 -
+127.0.0.1 - - [24/Jul/2026 23:19:00] "GET /catalog?category=Automotive%20Tools%20%26%20Equipment&search=&page=1 HTTP/1.1" 200 -
+127.0.0.1 - - [24/Jul/2026 23:19:19] "POST /buy_stock HTTP/1.1" 200 -
+127.0.0.1 - - [24/Jul/2026 23:19:20] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [24/Jul/2026 23:19:21] "GET /catalog?category=Automotive%20Tools%20%26%20Equipment&search=&page=1 HTTP/1.1" 200 -
+127.0.0.1 - - [24/Jul/2026 23:19:28] "POST /end_turn HTTP/1.1" 200 -
+127.0.0.1 - - [24/Jul/2026 23:19:28] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [24/Jul/2026 23:19:28] "GET /catalog?category=All&search=&page=1 HTTP/1.1" 200 -
+127.0.0.1 - - [24/Jul/2026 23:19:41] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [24/Jul/2026 23:19:41] "GET /catalog?category=All&search=&page=1 HTTP/1.1" 200 -
+127.0.0.1 - - [24/Jul/2026 23:20:28] "POST /update_listing HTTP/1.1" 200 -
+127.0.0.1 - - [24/Jul/2026 23:20:47] "POST /buy_inventory HTTP/1.1" 200 -
+127.0.0.1 - - [24/Jul/2026 23:20:48] "GET /catalog?category=All&search=&page=3 HTTP/1.1" 200 -
+127.0.0.1 - - [24/Jul/2026 23:20:49] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [24/Jul/2026 23:20:49] "GET /catalog?category=All&search=&page=1 HTTP/1.1" 200 -
+127.0.0.1 - - [24/Jul/2026 23:20:54] "POST /buy_inventory HTTP/1.1" 200 -
+127.0.0.1 - - [24/Jul/2026 23:20:55] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [24/Jul/2026 23:20:56] "GET /catalog?category=All&search=&page=1 HTTP/1.1" 200 -
+127.0.0.1 - - [24/Jul/2026 23:20:56] "GET /catalog?category=All&search=&page=3 HTTP/1.1" 200 -
+127.0.0.1 - - [24/Jul/2026 23:21:01] "GET /catalog?category=Perfumes%20%26%20Fragrances&search=&page=1 HTTP/1.1" 200 -
+127.0.0.1 - - [24/Jul/2026 23:21:04] "POST /buy_inventory HTTP/1.1" 200 -
+127.0.0.1 - - [24/Jul/2026 23:21:06] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [24/Jul/2026 23:21:06] "GET /catalog?category=Perfumes%20%26%20Fragrances&search=&page=1 HTTP/1.1" 200 -
+127.0.0.1 - - [24/Jul/2026 23:21:10] "POST /buy_inventory HTTP/1.1" 200 -
+127.0.0.1 - - [24/Jul/2026 23:21:11] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [24/Jul/2026 23:21:12] "GET /catalog?category=Perfumes%20%26%20Fragrances&search=&page=1 HTTP/1.1" 200 -
+127.0.0.1 - - [24/Jul/2026 23:21:13] "GET /catalog?category=Travel%20Accessories&search=&page=1 HTTP/1.1" 200 -
+127.0.0.1 - - [24/Jul/2026 23:21:22] "POST /buy_inventory HTTP/1.1" 200 -
+127.0.0.1 - - [24/Jul/2026 23:21:24] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [24/Jul/2026 23:21:24] "GET /catalog?category=Travel%20Accessories&search=&page=1 HTTP/1.1" 200 -
+127.0.0.1 - - [24/Jul/2026 23:21:26] "POST /end_turn HTTP/1.1" 200 -
+127.0.0.1 - - [24/Jul/2026 23:21:26] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [24/Jul/2026 23:21:27] "GET /catalog?category=All&search=&page=1 HTTP/1.1" 200 -
+127.0.0.1 - - [24/Jul/2026 23:21:56] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [24/Jul/2026 23:21:57] "GET /catalog?category=All&search=&page=1 HTTP/1.1" 200 -
+ * Detected change in '/home/runner/workspace/lib_ecom.py', reloading
+ * Restarting with stat
+ * Debugger is active!
+ * Debugger PIN: 107-119-344
+127.0.0.1 - - [24/Jul/2026 23:31:50] "GET /catalog?category=All&search=&page=3 HTTP/1.1" 200 -
+127.0.0.1 - - [24/Jul/2026 23:31:53] "GET /catalog?category=Baby%20Care%20Products&search=&page=1 HTTP/1.1" 200 -
+ * Detected change in '/home/runner/workspace/lib_stocks.py', reloading
+ * Restarting with stat
+ * Debugger is active!
+ * Debugger PIN: 617-842-596
+ * Detected change in '/home/runner/workspace/app.py', reloading
+ * Restarting with stat
+ * Debugger is active!
+ * Debugger PIN: 811-481-596

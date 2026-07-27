@@ -337,3 +337,114 @@ def _get_stock_hints(category: str, positive: bool) -> list[str]:
         if key.lower() in category.lower() or category.lower() in key.lower():
             return tickers[:3]
     return []
+
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# MYSTERY WAREHOUSE PALLETS
+# ═══════════════════════════════════════════════════════════════════════════════
+
+MYSTERY_PALLETS = {
+    "returned_goods": {
+        "name": "Returned Goods Pallet",
+        "cost": 25.00,
+        "item_count": (3, 5),
+        "retail_value_range": (35, 60),
+        "description": "Salvaged customer returns. 3–5 random items, retail $35–$60 each.",
+        "emoji": "📦",
+        "tech_only": False,
+        "ultra_rare_chance": 0.0,
+    },
+    "tech_vault": {
+        "name": "Tech & Electronics Vault",
+        "cost": 65.00,
+        "item_count": (2, 4),
+        "retail_value_range": (50, 150),
+        "description": "Premium tech surplus. 2–4 tech items with high margin potential.",
+        "emoji": "🔌",
+        "tech_only": True,
+        "ultra_rare_chance": 0.0,
+    },
+    "overstock_mega": {
+        "name": "Overstock Mega-Crate",
+        "cost": 120.00,
+        "item_count": (6, 10),
+        "retail_value_range": (30, 90),
+        "description": "Massive overstock lot. 6–10 items, 15% chance for an Ultra-Rare freebie!",
+        "emoji": "🏗️",
+        "tech_only": False,
+        "ultra_rare_chance": 0.15,
+    },
+}
+
+TECH_CATEGORIES = [
+    "Electronics", "Computers", "Computer Accessories", "Smartphones",
+    "Cell Phones & Accessories", "Camera & Photo", "GPS & Navigation",
+    "Headphones", "Video Games", "Portable Audio & Video",
+    "Television & Video", "Car Electronics",
+]
+
+
+def open_pallet(pallet_type: str, catalog_df) -> dict:
+    """
+    Opens a mystery pallet and returns revealed items.
+    Returns: {"items": [...], "ultra_rare": bool}
+    """
+    import random
+
+    pallet = MYSTERY_PALLETS.get(pallet_type)
+    if not pallet:
+        return {"items": [], "ultra_rare": False}
+
+    num_items = random.randint(*pallet["item_count"])
+    retail_lo, retail_hi = pallet["retail_value_range"]
+
+    # Filter catalog
+    pool = catalog_df.copy()
+    if pallet["tech_only"]:
+        pool = pool[pool["category"].isin(TECH_CATEGORIES)]
+        if pool.empty:
+            pool = catalog_df[catalog_df["category"].str.contains(
+                "Electron|Comput|Phone|Tech|Video Game", case=False, na=False
+            )]
+        if pool.empty:
+            pool = catalog_df.copy()
+
+    # Filter by approximate price range for realism
+    pool = pool[(pool["price"] >= retail_lo * 0.5) & (pool["price"] <= retail_hi * 1.5)]
+    if len(pool) < num_items:
+        pool = catalog_df.sample(min(num_items * 3, len(catalog_df)))
+
+    # Sample items
+    sampled = pool.sample(min(num_items, len(pool))).to_dict("records")
+
+    revealed_items = []
+    ultra_rare_hit = False
+
+    for row in sampled:
+        retail_price = round(random.uniform(retail_lo, retail_hi), 2)
+        # Wholesale cost is a fraction (pallet cost spread + randomness)
+        wholesale_cost = round(random.uniform(pallet["cost"] / num_items * 0.3,
+                                              pallet["cost"] / num_items * 0.9), 2)
+
+        is_ultra = False
+        if pallet["ultra_rare_chance"] > 0 and random.random() < pallet["ultra_rare_chance"]:
+            is_ultra = True
+            ultra_rare_hit = True
+            wholesale_cost = 0.00
+            retail_price = round(random.uniform(retail_hi, retail_hi * 2.5), 2)
+
+        revealed_items.append({
+            "asin": str(row.get("asin", f"PALLET-{random.randint(10000,99999)}")),
+            "title": str(row.get("title", "Mystery Item"))[:65],
+            "category": str(row.get("category", "General")),
+            "wholesale_cost": wholesale_cost,
+            "retail_price": retail_price,
+            "stars": round(float(row.get("stars", 3.5)), 1),
+            "reviews": int(row.get("reviews", 0)),
+            "boughtInLastMonth": int(row.get("boughtInLastMonth", 0)),
+            "market_demand_score": round(float(row.get("market_demand_score", 0.3)), 3),
+            "opportunity_score": round(float(row.get("opportunity_score", 50)), 1),
+            "is_ultra_rare": is_ultra,
+        })
+
+    return {"items": revealed_items, "ultra_rare": ultra_rare_hit}

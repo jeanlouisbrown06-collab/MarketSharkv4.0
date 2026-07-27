@@ -63,6 +63,57 @@
             </div>
         </div>
 
+        <!-- Mystery Warehouse Pallets Section -->
+        <div class="row g-4 mb-4">
+            <div class="col-lg-12">
+                <div class="card p-4">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5 class="fw-bold mb-0 text-dark">📦 Mystery Warehouse Pallets</h5>
+                        <span class="badge bg-dark fs-6 px-3 py-2">💰 Cash: <span id="cashDisplay">${{ cash }}</span></span>
+                    </div>
+                    <p class="text-muted mb-3">Buy a pallet, reveal mystery items, and add them to your inventory instantly!</p>
+                    <div class="row">
+                        <div class="col-md-4">
+                            <div class="card mb-3 border-warning shadow-sm">
+                                <div class="card-body text-center">
+                                    <div style="font-size:2.5rem;">📦</div>
+                                    <h6 class="card-title fw-bold mt-2">Returned Goods Pallet</h6>
+                                    <p class="card-text small text-muted">Salvaged customer returns. 3–5 random items, retail $35–$60 each.</p>
+                                    <span class="badge bg-success fs-6 mb-2">$25</span>
+                                    <br>
+                                    <button class="btn btn-warning btn-sm fw-bold mt-1" onclick="buyPallet('returned_goods')">🔓 Open Pallet</button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="card mb-3 border-primary shadow-sm">
+                                <div class="card-body text-center">
+                                    <div style="font-size:2.5rem;">🔌</div>
+                                    <h6 class="card-title fw-bold mt-2">Tech & Electronics Vault</h6>
+                                    <p class="card-text small text-muted">Premium tech surplus. 2–4 tech items with high margin potential.</p>
+                                    <span class="badge bg-success fs-6 mb-2">$65</span>
+                                    <br>
+                                    <button class="btn btn-primary btn-sm fw-bold mt-1" onclick="buyPallet('tech_vault')">🔓 Open Vault</button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="card mb-3 border-danger shadow-sm">
+                                <div class="card-body text-center">
+                                    <div style="font-size:2.5rem;">🏗️</div>
+                                    <h6 class="card-title fw-bold mt-2">Overstock Mega-Crate</h6>
+                                    <p class="card-text small text-muted">Massive overstock lot. 6–10 items, 15% chance for an Ultra-Rare freebie!</p>
+                                    <span class="badge bg-success fs-6 mb-2">$120</span>
+                                    <br>
+                                    <button class="btn btn-danger btn-sm fw-bold mt-1" onclick="buyPallet('overstock_mega')">🔓 Open Crate</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
         <div class="row g-4">
             <div class="col-lg-4">
                 <div class="card p-4 mb-4">
@@ -389,6 +440,152 @@
 
         // Initialize badge count on load
         document.addEventListener('DOMContentLoaded', updateBookmarkBadge);
+    </script>
+
+    <!-- Pallet Unboxing Modal -->
+    <div class="modal fade" id="unboxingModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content" style="background: linear-gradient(135deg, #1a1a2e, #16213e); border: 2px solid #e94560; border-radius: 16px;">
+                <div class="modal-header border-0 pb-0">
+                    <h5 class="modal-title text-white fw-bold" id="unboxingTitle">📦 Opening Pallet...</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div id="unboxingAnimation" class="text-center py-4" style="display:none;">
+                        <div class="spinner-border text-warning" style="width:4rem;height:4rem;" role="status"></div>
+                        <p class="text-white mt-3 fs-5">Cracking open your pallet...</p>
+                    </div>
+                    <div id="unboxingResults" style="display:none;">
+                        <div id="revealedCards" class="row g-3"></div>
+                        <div id="ultraRareBanner" class="text-center mt-3" style="display:none;">
+                            <span class="badge bg-warning text-dark fs-5 p-2 animate__animated animate__pulse animate__infinite">🌟 ULTRA-RARE ITEM FOUND! 🌟</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer border-0 pt-0">
+                    <span class="text-white me-auto" id="unboxingSummary"></span>
+                    <button type="button" class="btn btn-outline-light" data-bs-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <style>
+        @keyframes cardReveal {
+            0% { transform: rotateY(180deg) scale(0.5); opacity: 0; }
+            60% { transform: rotateY(10deg) scale(1.05); opacity: 1; }
+            100% { transform: rotateY(0deg) scale(1); opacity: 1; }
+        }
+        .pallet-card-reveal {
+            animation: cardReveal 0.6s ease-out forwards;
+            opacity: 0;
+        }
+        .pallet-item-card {
+            background: linear-gradient(145deg, #0f3460, #16213e);
+            border: 1px solid #e94560;
+            border-radius: 12px;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .pallet-item-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(233, 69, 96, 0.3);
+        }
+        .pallet-item-card.ultra-rare {
+            border: 2px solid #ffd700;
+            box-shadow: 0 0 15px rgba(255, 215, 0, 0.5);
+        }
+        .ultra-rare-glow {
+            text-shadow: 0 0 10px #ffd700;
+        }
+    </style>
+
+    <script>
+        function buyPallet(palletType) {
+            const modal = new bootstrap.Modal(document.getElementById('unboxingModal'));
+            const animDiv = document.getElementById('unboxingAnimation');
+            const resultsDiv = document.getElementById('unboxingResults');
+            const cardsDiv = document.getElementById('revealedCards');
+            const ultraBanner = document.getElementById('ultraRareBanner');
+            const summaryEl = document.getElementById('unboxingSummary');
+            const titleEl = document.getElementById('unboxingTitle');
+
+            // Reset modal
+            animDiv.style.display = 'block';
+            resultsDiv.style.display = 'none';
+            ultraBanner.style.display = 'none';
+            cardsDiv.innerHTML = '';
+            summaryEl.textContent = '';
+            titleEl.textContent = '📦 Opening Pallet...';
+
+            modal.show();
+
+            fetch('/buy_pallet', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ pallet_id: palletType })
+            })
+            .then(r => r.json())
+            .then(data => {
+                if (!data.success) {
+                    animDiv.style.display = 'none';
+                    resultsDiv.style.display = 'block';
+                    cardsDiv.innerHTML = `<div class="col-12 text-center"><p class="text-danger fs-5">${data.msg}</p></div>`;
+                    return;
+                }
+
+                // Update cash display
+                document.getElementById('cashDisplay').textContent = '$' + parseFloat(data.cash).toFixed(2);
+
+                titleEl.textContent = `🎉 ${data.pallet_name} Opened!`;
+
+                // Delay to show animation then reveal cards
+                setTimeout(() => {
+                    animDiv.style.display = 'none';
+                    resultsDiv.style.display = 'block';
+
+                    data.items.forEach((item, idx) => {
+                        setTimeout(() => {
+                            const isUltra = item.is_ultra_rare;
+                            const margin = ((item.retail_price - item.wholesale_cost) / item.retail_price * 100).toFixed(0);
+                            const cardHtml = `
+                                <div class="col-sm-6 col-md-4 pallet-card-reveal" style="animation-delay: ${idx * 0.15}s;">
+                                    <div class="pallet-item-card p-3 h-100 ${isUltra ? 'ultra-rare' : ''}">
+                                        ${isUltra ? '<div class="text-center mb-1"><span class="badge bg-warning text-dark small">🌟 ULTRA-RARE</span></div>' : ''}
+                                        <h6 class="text-white fw-bold small mb-1 ${isUltra ? 'ultra-rare-glow' : ''}">${item.title}</h6>
+                                        <span class="badge bg-secondary mb-2">${item.category}</span>
+                                        <div class="d-flex justify-content-between text-white small">
+                                            <span>Wholesale: <strong class="text-success">$${item.wholesale_cost.toFixed(2)}</strong></span>
+                                            <span>Retail: <strong class="text-info">$${item.retail_price.toFixed(2)}</strong></span>
+                                        </div>
+                                        <div class="text-white small mt-1">
+                                            Margin: <strong class="${parseInt(margin) > 50 ? 'text-success' : 'text-warning'}">${margin}%</strong>
+                                            | ⭐ ${item.stars} | 🛒 ${item.boughtInLastMonth}/mo
+                                        </div>
+                                    </div>
+                                </div>
+                            `;
+                            cardsDiv.insertAdjacentHTML('beforeend', cardHtml);
+                        }, idx * 200);
+                    });
+
+                    // Show ultra-rare banner if hit
+                    if (data.ultra_rare) {
+                        setTimeout(() => { ultraBanner.style.display = 'block'; }, data.items.length * 200 + 300);
+                    }
+
+                    // Summary
+                    const totalRetail = data.items.reduce((s, i) => s + i.retail_price, 0);
+                    const totalWholesale = data.items.reduce((s, i) => s + i.wholesale_cost, 0);
+                    summaryEl.textContent = `${data.items.length} items revealed | Total Retail: $${totalRetail.toFixed(2)} | Wholesale: $${totalWholesale.toFixed(2)}`;
+
+                }, 1500);
+            })
+            .catch(err => {
+                animDiv.style.display = 'none';
+                resultsDiv.style.display = 'block';
+                cardsDiv.innerHTML = `<div class="col-12 text-center"><p class="text-danger fs-5">Error: ${err.message}</p></div>`;
+            });
+        }
     </script>
 </body>
 </html>

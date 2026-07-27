@@ -1,0 +1,118 @@
+ * Serving Flask app 'app'
+ * Debug mode: on
+[31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on all addresses (0.0.0.0)
+ * Running on http://127.0.0.1:5000
+ * Running on http://172.24.0.2:5000
+[33mPress CTRL+C to quit[0m
+ * Restarting with stat
+ * Debugger is active!
+ * Debugger PIN: 744-915-783
+127.0.0.1 - - [24/Jul/2026 23:39:00] "[35m[1mGET / HTTP/1.1[0m" 500 -
+Traceback (most recent call last):
+  File "/home/runner/workspace/.pythonlibs/lib/python3.13/site-packages/flask/app.py", line 1536, in __call__
+    return self.wsgi_app(environ, start_response)
+           ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/workspace/.pythonlibs/lib/python3.13/site-packages/flask/app.py", line 1514, in wsgi_app
+    response = self.handle_exception(e)
+  File "/home/runner/workspace/.pythonlibs/lib/python3.13/site-packages/flask/app.py", line 1511, in wsgi_app
+    response = self.full_dispatch_request()
+  File "/home/runner/workspace/.pythonlibs/lib/python3.13/site-packages/flask/app.py", line 919, in full_dispatch_request
+    rv = self.handle_user_exception(e)
+  File "/home/runner/workspace/.pythonlibs/lib/python3.13/site-packages/flask/app.py", line 917, in full_dispatch_request
+    rv = self.dispatch_request()
+  File "/home/runner/workspace/.pythonlibs/lib/python3.13/site-packages/flask/app.py", line 902, in dispatch_request
+    return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+  File "/home/runner/workspace/app.py", line 126, in index
+    return render_template(
+    
+  File "/home/runner/workspace/.pythonlibs/lib/python3.13/site-packages/flask/templating.py", line 151, in render_template
+    return _render(app, template, context)
+  File "/home/runner/workspace/.pythonlibs/lib/python3.13/site-packages/flask/templating.py", line 132, in _render
+    rv = template.render(context)
+  File "/home/runner/workspace/.pythonlibs/lib/python3.13/site-packages/jinja2/environment.py", line 1295, in render
+    self.environment.handle_exception()
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/home/runner/workspace/.pythonlibs/lib/python3.13/site-packages/jinja2/environment.py", line 942, in handle_exception
+    raise rewrite_traceback_stack(source=source)
+  File "/home/runner/workspace/templates/game.html", line 273, in top-level template code
+    <div class="inv-meta">{{ item.category }} · ⭐{{ item.stars }} · {{ item.reviews|int }} reviews · 🔥{{ item.boughtInLastMonth|int }}/mo</div>
+    ^^^^^^^^^^^
+  File "/home/runner/workspace/.pythonlibs/lib/python3.13/site-packages/jinja2/filters.py", line 998, in do_int
+    return int(value)
+jinja2.exceptions.UndefinedError: 'dict object' has no attribute 'boughtInLastMonth'
+127.0.0.1 - - [24/Jul/2026 23:39:00] "GET /?__debugger__=yes&cmd=resource&f=style.css HTTP/1.1" 200 -
+127.0.0.1 - - [24/Jul/2026 23:39:00] "GET /?__debugger__=yes&cmd=resource&f=debugger.js HTTP/1.1" 200 -
+127.0.0.1 - - [24/Jul/2026 23:43:34] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [24/Jul/2026 23:43:35] "GET /catalog?category=All&search=&sort=price_asc&page=1 HTTP/1.1" 200 -
+127.0.0.1 - - [24/Jul/2026 23:44:40] "GET /catalog?category=All&search=&sort=price_asc&page=2 HTTP/1.1" 200 -
+127.0.0.1 - - [24/Jul/2026 23:44:43] "GET /catalog?category=All&search=&sort=price_asc&page=3 HTTP/1.1" 200 -
+127.0.0.1 - - [24/Jul/2026 23:44:48] "GET /catalog?category=All&search=&sort=price_asc&page=4 HTTP/1.1" 200 -
+127.0.0.1 - - [24/Jul/2026 23:44:54] "GET /catalog?category=All&search=&sort=demand&page=1 HTTP/1.1" 200 -
+127.0.0.1 - - [24/Jul/2026 23:45:05] "GET /catalog?category=Automotive%20Paint%20%26%20Paint%20Supplies&search=&sort=demand&page=1 HTTP/1.1" 200 -
+127.0.0.1 - - [24/Jul/2026 23:45:08] "GET /catalog?category=Baby%20Travel%20Gear&search=&sort=demand&page=1 HTTP/1.1" 200 -
+127.0.0.1 - - [24/Jul/2026 23:45:11] "GET /catalog?category=Baby%20Travel%20Gear&search=&sort=demand&page=2 HTTP/1.1" 200 -
+127.0.0.1 - - [24/Jul/2026 23:45:14] "GET /catalog?category=Baby%20Travel%20Gear&search=&sort=reviews&page=1 HTTP/1.1" 200 -
+127.0.0.1 - - [24/Jul/2026 23:45:17] "GET /catalog?category=Baby%20Travel%20Gear&search=&sort=rating&page=1 HTTP/1.1" 200 -
+127.0.0.1 - - [24/Jul/2026 23:45:20] "GET /catalog?category=Baby%20Travel%20Gear&search=&sort=reviews&page=1 HTTP/1.1" 200 -
+127.0.0.1 - - [24/Jul/2026 23:45:34] "POST /buy_inventory HTTP/1.1" 200 -
+127.0.0.1 - - [24/Jul/2026 23:45:35] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [24/Jul/2026 23:45:36] "GET /catalog?category=All&search=&sort=price_asc&page=1 HTTP/1.1" 200 -
+127.0.0.1 - - [24/Jul/2026 23:45:38] "POST /end_turn HTTP/1.1" 200 -
+127.0.0.1 - - [24/Jul/2026 23:45:39] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [24/Jul/2026 23:45:39] "GET /catalog?category=All&search=&sort=price_asc&page=1 HTTP/1.1" 200 -
+127.0.0.1 - - [24/Jul/2026 23:45:49] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [24/Jul/2026 23:45:49] "GET /catalog?category=All&search=&sort=price_asc&page=1 HTTP/1.1" 200 -
+127.0.0.1 - - [25/Jul/2026 01:25:44] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [25/Jul/2026 01:25:44] "GET /catalog?category=All&search=&sort=price_asc&page=1 HTTP/1.1" 200 -
+127.0.0.1 - - [25/Jul/2026 01:26:01] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [25/Jul/2026 01:26:02] "GET /catalog?category=All&search=&sort=price_asc&page=1 HTTP/1.1" 200 -
+127.0.0.1 - - [25/Jul/2026 01:26:19] "[32mPOST /reset HTTP/1.1[0m" 302 -
+127.0.0.1 - - [25/Jul/2026 01:26:20] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [25/Jul/2026 01:26:20] "GET /catalog?category=All&search=&sort=price_asc&page=1 HTTP/1.1" 200 -
+127.0.0.1 - - [25/Jul/2026 01:26:28] "POST /buy_inventory HTTP/1.1" 200 -
+127.0.0.1 - - [25/Jul/2026 01:26:37] "POST /buy_inventory HTTP/1.1" 200 -
+127.0.0.1 - - [25/Jul/2026 01:26:39] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [25/Jul/2026 01:26:39] "GET /catalog?category=All&search=&sort=price_asc&page=1 HTTP/1.1" 200 -
+127.0.0.1 - - [25/Jul/2026 01:26:45] "POST /end_turn HTTP/1.1" 200 -
+127.0.0.1 - - [25/Jul/2026 01:26:46] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [25/Jul/2026 01:26:46] "GET /catalog?category=All&search=&sort=price_asc&page=1 HTTP/1.1" 200 -
+127.0.0.1 - - [25/Jul/2026 01:26:57] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [25/Jul/2026 01:26:57] "GET /catalog?category=All&search=&sort=price_asc&page=1 HTTP/1.1" 200 -
+ * Detected change in '/home/runner/workspace/app.py', reloading
+ * Restarting with stat
+ * Debugger is active!
+ * Debugger PIN: 363-653-371
+ * Detected change in '/home/runner/workspace/app.py', reloading
+ * Restarting with stat
+ * Debugger is active!
+ * Debugger PIN: 494-549-706
+ * Detected change in '/home/runner/workspace/app.py', reloading
+ * Restarting with stat
+ * Debugger is active!
+ * Debugger PIN: 106-906-423
+ * Detected change in '/home/runner/workspace/app.py', reloading
+ * Restarting with stat
+ * Debugger is active!
+ * Debugger PIN: 144-498-855
+ * Detected change in '/home/runner/workspace/app.py', reloading
+ * Restarting with stat
+ * Debugger is active!
+ * Debugger PIN: 109-309-095
+ * Detected change in '/home/runner/workspace/app.py', reloading
+ * Restarting with stat
+ * Debugger is active!
+ * Debugger PIN: 186-079-869
+ * Detected change in '/home/runner/workspace/app.py', reloading
+ * Restarting with stat
+ * Debugger is active!
+ * Debugger PIN: 585-572-412
+ * Detected change in '/home/runner/workspace/app.py', reloading
+ * Restarting with stat
+ * Debugger is active!
+ * Debugger PIN: 595-275-368
+ * Detected change in '/home/runner/workspace/app.py', reloading
+ * Restarting with stat
+ * Debugger is active!
+ * Debugger PIN: 367-883-915

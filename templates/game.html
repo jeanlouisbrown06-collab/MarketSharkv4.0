@@ -8,192 +8,524 @@
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
   <style>
     :root {
-      --bg:       #070d1a;
-      --card:     #0e1829;
-      --card2:    #111f33;
-      --border:   #1a2f4a;
-      --cyan:     #00d4ff;
-      --cyan2:    #0284c7;
-      --green:    #22c55e;
-      --red:      #ef4444;
-      --yellow:   #f59e0b;
-      --purple:   #a78bfa;
-      --orange:   #f97316;
-      --text:     #e2e8f0;
-      --muted:    #64748b;
-      --hud:      56px;
+      --bg:      #070d1a;
+      --card:    #0e1829;
+      --card2:   #111f33;
+      --border:  #1a2f4a;
+      --cyan:    #00d4ff;
+      --cyan2:   #0284c7;
+      --green:   #22c55e;
+      --red:     #ef4444;
+      --yellow:  #f59e0b;
+      --purple:  #a78bfa;
+      --orange:  #f97316;
+      --text:    #e2e8f0;
+      --muted:   #64748b;
+      --hud:     56px;
+      --tabbar:  50px;
+      --footer:  52px;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body { background: var(--bg); color: var(--text); font-family: 'Segoe UI', system-ui, sans-serif; overflow-x: hidden; }
 
-    /* HUD */
-    .hud { position: sticky; top: 0; z-index: 200; background: #040810; border-bottom: 1px solid var(--border);
-           height: var(--hud); display: flex; align-items: center; padding: 0 16px; gap: 16px; overflow: hidden; }
-    .hud-brand { font-size: 1.15rem; font-weight: 800; color: var(--cyan); white-space: nowrap; flex-shrink: 0; }
+    /* ── HUD ─────────────────────────────────────────────────────────────── */
+    .hud {
+      position: sticky; top: 0; z-index: 200;
+      background: #040810; border-bottom: 1px solid var(--border);
+      height: var(--hud); display: flex; align-items: center;
+      padding: 0 18px; gap: 14px; overflow: hidden;
+    }
+    .hud-brand  { font-size: 1.3rem; font-weight: 800; color: var(--cyan); white-space: nowrap; flex-shrink: 0; }
     .hud-brand span { color: var(--muted); font-weight: 400; font-size: .75rem; }
-    .hud-sep  { width: 1px; height: 32px; background: var(--border); flex-shrink: 0; }
-    .hud-stat { display: flex; flex-direction: column; align-items: center; flex-shrink: 0; }
-    .hud-stat .lbl { font-size: .6rem; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
-    .hud-stat .val { font-size: .95rem; font-weight: 700; font-variant-numeric: tabular-nums; }
-    .xp-wrap  { flex: 1; min-width: 0; max-width: 180px; }
-    .xp-lbl   { font-size: .62rem; color: var(--muted); display: flex; justify-content: space-between; }
-    .xp-bar   { height: 5px; border-radius: 99px; background: var(--card2); margin-top: 3px; }
-    .xp-fill  { height: 100%; border-radius: 99px; transition: width .4s; }
-    .btn-new  { padding: 4px 10px; background: transparent; border: 1px solid #2a3f55; color: var(--muted);
-                border-radius: 5px; font-size: .7rem; cursor: pointer; flex-shrink: 0; }
-    .btn-new:hover { border-color: var(--red); color: var(--red); }
+    .hud-sep    { width: 1px; height: 32px; background: var(--border); flex-shrink: 0; }
+    .hud-stat   { display: flex; flex-direction: column; align-items: center; flex-shrink: 0; min-width: 65px; }
+    .hud-stat .lbl { font-size: .65rem; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+    .hud-stat .val { font-size: 1.05rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .xp-wrap    { flex: 1; min-width: 0; max-width: 220px; }
+    .xp-lbl     { font-size: .68rem; color: var(--muted); display: flex; justify-content: space-between; }
+    .xp-bar     { height: 6px; border-radius: 99px; background: var(--card2); margin-top: 4px; }
+    .xp-fill    { height: 100%; border-radius: 99px; transition: width .5s; }
+    .btn-new    { padding: 6px 12px; background: transparent; border: 1px solid #2a3f55;
+                  color: var(--muted); border-radius: 5px; font-size: .75rem; cursor: pointer; flex-shrink: 0; 
+                  min-height: 36px; }
+    .btn-new:hover { border-color: var(--cyan); color: var(--cyan); }
 
-    /* Grid */
-    .game-grid { display: grid; grid-template-columns: 1fr 340px; height: calc(100vh - var(--hud) - 52px); overflow: hidden; }
-    @media (max-width: 900px) { .game-grid { grid-template-columns: 1fr; height: auto; } }
+    /* ── TAB BAR ─────────────────────────────────────────────────────────── */
+    .tab-bar {
+      position: sticky; top: var(--hud); z-index: 150;
+      background: #06101f;
+      border-bottom: 1px solid var(--border);
+      min-height: 70px;
+      display: flex; align-items: center; justify-content: center;
+      padding: 12px 18px; gap: 12px;
+      overflow-x: auto; scrollbar-width: none;
+      flex-wrap: wrap; /* Allow wrapping on very small screens */
+    }
+    .tab-bar::-webkit-scrollbar { display: none; }
 
-    /* Panels */
-    .panel { overflow-y: auto; padding: 14px; border-right: 1px solid var(--border); }
-    .panel:last-child { border-right: none; }
+    .tab {
+      display: flex; align-items: center; gap: 12px;
+      padding: 18px 32px; border-radius: 14px;
+      border: 2px solid transparent;
+      background: transparent; color: var(--muted);
+      font-size: 1.2rem; font-weight: 800;
+      cursor: pointer; transition: all .2s;
+      white-space: nowrap; flex-shrink: 0;
+      letter-spacing: .03em;
+      min-height: 60px; /* Bigger touch target for younger audience */
+      text-transform: uppercase;
+    }
+    .tab:hover { 
+      color: var(--text); 
+      background: var(--card2); 
+      border-color: var(--border);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(0,0,0,.2);
+    }
+    .tab.active {
+      background: linear-gradient(135deg, #0d2244 0%, #091a30 100%);
+      color: var(--cyan); border-color: #1a4a7a;
+      box-shadow: 0 0 20px rgba(0, 212, 255, .15), inset 0 1px 0 rgba(0,212,255,.1);
+      transform: scale(1.02);
+    }
+    .tab-badge {
+      display: inline-flex; align-items: center;
+      background: var(--card2); border: 1px solid var(--border);
+      border-radius: 6px; padding: 2px 8px; min-height: 20px;
+      font-size: .7rem; color: var(--muted); font-weight: 800; line-height: 1;
+    }
+    .tab.active .tab-badge { background: rgba(2,132,199,.25); border-color: #1a4a7a; color: var(--cyan); }
+    .tab-divider { width: 2px; height: 24px; background: var(--border); flex-shrink: 0; margin: 0 8px; }
 
-    /* Section title */
-    .sec { font-size: .65rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+    /* ── MAIN CONTENT ────────────────────────────────────────────────────── */
+    .main-content {
+      height: calc(100vh - var(--hud) - var(--tabbar) - var(--footer));
+      overflow-y: auto; overflow-x: hidden;
+      padding: 14px 18px;
+    }
 
-    /* Tabs */
-    .tabs { display: flex; gap: 3px; margin-bottom: 12px; flex-wrap: wrap; }
-    .tab  { padding: 5px 13px; border-radius: 5px; border: 1px solid var(--border); background: transparent;
-            color: var(--muted); font-size: .75rem; cursor: pointer; transition: all .15s; }
-    .tab.active { background: var(--cyan2); color: #fff; border-color: var(--cyan2); }
+    /* ── SECTION LABEL ───────────────────────────────────────────────────── */
+    .sec {
+      font-size: .63rem; font-weight: 800; letter-spacing: .12em;
+      text-transform: uppercase; color: var(--muted); margin-bottom: 10px;
+    }
 
-    /* Catalog filters */
-    .filters { display: flex; gap: 6px; margin-bottom: 10px; flex-wrap: wrap; }
-    .filters select, .filters input {
-      background: var(--card2); border: 1px solid var(--border); color: var(--text);
-      border-radius: 5px; padding: 5px 9px; font-size: .75rem; }
-    .filters input { flex: 1; min-width: 0; }
+    /* ── FILTER BAR ──────────────────────────────────────────────────────── */
+    .filter-bar {
+      display: flex; gap: 8px; align-items: center;
+      margin-bottom: 12px;
+    }
+    .filter-group { display: flex; gap: 6px; flex-shrink: 0; }
+    .filter-bar select, .filter-bar input[type="text"] {
+      background: var(--card2); border: 1px solid var(--border);
+      color: var(--text); border-radius: 7px;
+      padding: 0 10px; font-size: .74rem; height: 34px;
+      transition: border-color .15s;
+    }
+    .filter-bar select:focus, .filter-bar input[type="text"]:focus {
+      outline: none; border-color: var(--cyan2);
+    }
+    .filter-search { flex: 1; min-width: 120px; }
+    .filter-search input { width: 100%; }
+    .filter-label {
+      font-size: .62rem; color: var(--muted); font-weight: 600;
+      letter-spacing: .04em; text-transform: uppercase;
+      white-space: nowrap; flex-shrink: 0;
+    }
 
-    /* Product grid */
-    .prod-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(185px, 1fr)); gap: 8px; }
-    .prod-card { background: var(--card2); border: 1px solid var(--border); border-radius: 7px; padding: 10px;
-                 transition: border-color .15s; position: relative; }
-    .prod-card:hover { border-color: var(--cyan2); }
-    .prod-title { font-size: .75rem; font-weight: 600; margin-bottom: 4px;
-                  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-    .prod-meta  { font-size: .66rem; color: var(--muted); }
-    .prod-prices { margin-top: 5px; display: flex; justify-content: space-between; align-items: baseline; }
-    .prod-retail { font-size: .85rem; font-weight: 700; color: var(--cyan); }
-    .prod-ws     { font-size: .65rem; color: var(--muted); }
-    .badge-bs  { background: var(--yellow); color: #000; font-size: .58rem; padding: 1px 4px; border-radius: 3px; font-weight: 700; }
-    .badge-sc  { background: #1a3a1a; color: var(--green); font-size: .62rem; padding: 1px 5px; border-radius: 3px; font-weight: 700; }
-    .btn-buy   { width: 100%; margin-top: 7px; padding: 5px; background: var(--cyan2); border: none; border-radius: 4px;
-                 color: #fff; font-size: .72rem; font-weight: 600; cursor: pointer; }
+    /* ── CATALOG GRID (4-col compact) ────────────────────────────────────── */
+    .prod-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+    }
+    @media (max-width: 1200px) { .prod-grid { grid-template-columns: repeat(3, 1fr); } }
+    @media (max-width: 850px)  { .prod-grid { grid-template-columns: repeat(2, 1fr); } }
+
+    .prod-card {
+      background: var(--card2);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--cat-clr, var(--border));
+      border-radius: 8px;
+      padding: 14px 16px;
+      display: flex; flex-direction: column; gap: 10px;
+      min-height: 155px;
+      transition: border-color .15s, box-shadow .15s, transform .1s;
+      position: relative;
+    }
+    .prod-card:hover {
+      border-color: var(--cat-clr, var(--cyan2));
+      box-shadow: 0 3px 16px rgba(0,0,0,.4);
+      transform: translateY(-1px);
+    }
+
+    /* Category chip — colored label at top */
+    .prod-cat {
+      font-size: .57rem; font-weight: 800; letter-spacing: .06em;
+      color: var(--cat-clr, var(--muted));
+      text-transform: uppercase;
+      display: flex; align-items: center; gap: 3px;
+      overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+      padding-bottom: 2px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    /* Badge row */
+    .prod-badges { display: flex; gap: 4px; flex-wrap: wrap; min-height: 14px; }
+    .badge-bs {
+      background: var(--yellow); color: #000;
+      font-size: .53rem; padding: 1px 5px; border-radius: 3px;
+      font-weight: 900; letter-spacing: .04em;
+    }
+    .badge-trend-up {
+      background: rgba(34,197,94,.12); border: 1px solid rgba(34,197,94,.4);
+      color: var(--green); font-size: .54rem; padding: 1px 5px;
+      border-radius: 3px; font-weight: 700;
+    }
+    .badge-trend-dn {
+      background: rgba(239,68,68,.12); border: 1px solid rgba(239,68,68,.4);
+      color: var(--red); font-size: .54rem; padding: 1px 5px;
+      border-radius: 3px; font-weight: 700;
+    }
+    .badge-opp {
+      background: rgba(167,139,250,.12); border: 1px solid rgba(167,139,250,.35);
+      color: var(--purple); font-size: .54rem; padding: 1px 5px;
+      border-radius: 3px; font-weight: 700;
+    }
+
+    /* Product title */
+    .prod-title {
+      font-size: .75rem; font-weight: 700; line-height: 1.35;
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+      overflow: hidden; flex: 1;
+    }
+
+    /* Rating row */
+    .prod-rating {
+      display: flex; align-items: center; gap: 5px;
+      font-size: .63rem; color: var(--muted);
+    }
+    .prod-stars { color: #f59e0b; letter-spacing: -1px; font-size: .65rem; }
+
+    /* Price row */
+    .prod-price-row {
+      display: flex; justify-content: space-between; align-items: baseline;
+      margin-top: 1px;
+    }
+    .prod-retail { font-size: .92rem; font-weight: 800; color: var(--cyan); }
+    .prod-ws {
+      font-size: .62rem; color: var(--muted);
+      opacity: 0; transition: opacity .15s; white-space: nowrap;
+    }
+    .prod-card:hover .prod-ws { opacity: 1; }
+
+    /* Buy button */
+    .btn-buy {
+      width: 100%; padding: 6px;
+      background: var(--cyan2); border: none; border-radius: 5px;
+      color: #fff; font-size: .71rem; font-weight: 700; cursor: pointer;
+      transition: background .12s; margin-top: auto;
+    }
     .btn-buy:hover { background: #0369a1; }
 
-    /* Pagination */
-    .pager { display: flex; gap: 4px; justify-content: center; margin-top: 12px; flex-wrap: wrap; }
-    .pg    { padding: 3px 9px; border-radius: 4px; border: 1px solid var(--border);
-             background: var(--card2); color: var(--text); font-size: .72rem; cursor: pointer; }
-    .pg.on { background: var(--cyan2); border-color: var(--cyan2); }
+    /* ── PAGINATION ──────────────────────────────────────────────────────── */
+    .pager { display: flex; gap: 4px; justify-content: center; margin-top: 14px; flex-wrap: wrap; }
+    .pg { padding: 4px 10px; border-radius: 5px; border: 1px solid var(--border);
+          background: var(--card2); color: var(--text); font-size: .72rem; cursor: pointer; }
+    .pg.on { background: var(--cyan2); border-color: var(--cyan2); color: #fff; }
     .pg:disabled { opacity: .35; cursor: default; }
 
-    /* Inventory items */
-    .inv-card { background: var(--card2); border: 1px solid var(--border); border-radius: 7px; padding: 10px; margin-bottom: 7px; }
-    .inv-top  { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
-    .inv-title{ font-size: .78rem; font-weight: 600; }
-    .inv-meta { font-size: .66rem; color: var(--muted); margin-top: 2px; }
-    .inv-row  { display: flex; gap: 6px; align-items: center; margin-top: 7px; flex-wrap: wrap; }
-    .inv-row label { font-size: .65rem; color: var(--muted); }
-    .inv-row input { width: 72px; background: var(--bg); border: 1px solid var(--border);
-                     color: var(--text); border-radius: 4px; padding: 3px 6px; font-size: .75rem; }
-    .qty-pill { background: #1e3050; color: var(--cyan); font-size: .68rem; padding: 2px 6px; border-radius: 4px; flex-shrink: 0; }
-    .btn-save { padding: 3px 10px; background: #164e34; border: 1px solid var(--green); color: var(--green);
-                border-radius: 4px; font-size: .68rem; cursor: pointer; }
+    /* ── INVENTORY ───────────────────────────────────────────────────────── */
+    .inv-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 8px; }
+    .inv-card {
+      background: var(--card2); border: 1px solid var(--border);
+      border-left: 3px solid var(--cat-clr, var(--border));
+      border-radius: 8px; padding: 11px 12px;
+    }
+    .inv-top   { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .inv-title { font-size: .78rem; font-weight: 700; }
+    .inv-meta  { font-size: .64rem; color: var(--muted); margin-top: 2px; }
+    .inv-stats {
+      display: flex; gap: 10px; flex-wrap: wrap;
+      margin-top: 7px; font-size: .65rem;
+    }
+    .inv-stats span strong { color: var(--text); }
+    .inv-row   { display: flex; gap: 6px; align-items: center; margin-top: 8px; flex-wrap: wrap; }
+    .inv-row label { font-size: .63rem; color: var(--muted); white-space: nowrap; }
+    .inv-row input {
+      width: 72px; background: var(--bg); border: 1px solid var(--border);
+      color: var(--text); border-radius: 4px; padding: 3px 6px; font-size: .75rem;
+    }
+    .qty-pill  { background: #1e3050; color: var(--cyan); font-size: .68rem;
+                 padding: 2px 8px; border-radius: 4px; flex-shrink: 0; font-weight: 700; }
+    .btn-save  { padding: 4px 10px; background: #164e34; border: 1px solid var(--green);
+                 color: var(--green); border-radius: 4px; font-size: .68rem; cursor: pointer; }
 
-    /* Goals */
-    .goal-card { background: var(--card2); border: 1px solid var(--border); border-radius: 7px; padding: 10px 12px; margin-bottom: 6px; }
-    .goal-card.done { opacity: .5; border-color: #1a3050; }
-    .goal-card.next { border-color: var(--yellow); background: #1a1400; }
-    .goal-title { font-size: .82rem; font-weight: 700; }
-    .goal-desc  { font-size: .7rem; color: var(--muted); margin-top: 2px; }
-    .goal-reward { font-size: .68rem; margin-top: 5px; display: flex; gap: 10px; }
-    .goal-reward span { padding: 2px 7px; border-radius: 4px; }
-    .rew-cash { background: #1a3a14; color: var(--green); }
-    .rew-xp   { background: #2a1a3a; color: var(--purple); }
-    .done-check { color: var(--green); float: right; font-size: 1rem; }
+    /* ── STOCKS TAB ──────────────────────────────────────────────────────── */
+    .stocks-layout {
+      display: grid; grid-template-columns: 1fr 270px; gap: 14px;
+    }
+    @media (max-width: 900px) { .stocks-layout { grid-template-columns: 1fr; } }
 
-    /* Compact 2-col stocks */
-    .stocks-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-    .sc { background: var(--card2); border: 1px solid var(--border); border-radius: 6px; padding: 7px 8px; cursor: pointer; transition: border-color .15s; }
-    .sc:hover { border-color: var(--cyan2); }
+    .stocks-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
+    @media (max-width: 900px) { .stocks-grid { grid-template-columns: repeat(2, 1fr); } }
+
+    .sc {
+      background: var(--card2); border: 1px solid var(--border);
+      border-radius: 8px; padding: 9px 10px; cursor: pointer;
+      transition: border-color .15s, box-shadow .15s;
+    }
+    .sc:hover { border-color: var(--cyan2); box-shadow: 0 2px 10px rgba(0,0,0,.3); }
     .sc.expanded { border-color: var(--cyan2); background: #0a1628; }
-    .sc-top  { display: flex; justify-content: space-between; align-items: center; }
-    .sc-ticker { font-size: .78rem; font-weight: 700; }
-    .sc-price  { font-size: .82rem; font-weight: 700; font-variant-numeric: tabular-nums; }
-    .sc-bottom { display: flex; justify-content: space-between; margin-top: 2px; }
-    .sc-sector { font-size: .6rem; color: var(--muted); }
-    .sc-change { font-size: .68rem; font-weight: 600; }
-    .sc-pos    { font-size: .62rem; color: var(--muted); margin-top: 3px; }
-    .sc-trade  { display: none; margin-top: 7px; padding-top: 7px; border-top: 1px solid var(--border); }
+    .sc.ev-adjusted { border-color: var(--yellow) !important; }
+    .sc-top    { display: flex; justify-content: space-between; align-items: center; }
+    .sc-ticker { font-size: .82rem; font-weight: 800; }
+    .sc-price  { font-size: .9rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+    .sc-bottom { display: flex; justify-content: space-between; margin-top: 3px; }
+    .sc-sector { font-size: .58rem; color: var(--muted); }
+    .sc-change { font-size: .68rem; font-weight: 700; }
+    .sc-pos    { font-size: .6rem; color: var(--muted); margin-top: 4px; padding-top: 4px; border-top: 1px solid var(--border); }
+    .sc-ev-hint { font-size: .57rem; color: var(--yellow); margin-top: 3px;
+                  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .sc-trade  { display: none; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border); }
     .sc-trade.show { display: block; }
-    .trade-row { display: flex; gap: 4px; align-items: center; margin-bottom: 4px; }
-    .trade-row input { flex: 1; background: var(--bg); border: 1px solid var(--border); color: var(--text);
-                       border-radius: 4px; padding: 4px 6px; font-size: .72rem; min-width: 0; }
-    .trade-row label { font-size: .62rem; color: var(--muted); white-space: nowrap; }
-    .btn-g { padding: 4px 10px; background: #14532d; border: 1px solid var(--green); color: var(--green); border-radius: 4px; font-size: .7rem; cursor: pointer; white-space: nowrap; }
-    .btn-r { padding: 4px 10px; background: #450a0a; border: 1px solid var(--red);   color: var(--red);   border-radius: 4px; font-size: .7rem; cursor: pointer; white-space: nowrap; }
+    .trade-row { display: flex; gap: 5px; align-items: center; margin-bottom: 5px; }
+    .trade-row input {
+      flex: 1; background: var(--bg); border: 1px solid var(--border);
+      color: var(--text); border-radius: 4px; padding: 5px 7px;
+      font-size: .72rem; min-width: 0;
+    }
+    .trade-row label { font-size: .6rem; color: var(--muted); white-space: nowrap; }
+    .btn-g { padding: 5px 10px; background: #14532d; border: 1px solid var(--green); color: var(--green); border-radius: 5px; font-size: .7rem; cursor: pointer; }
+    .btn-r { padding: 5px 10px; background: #450a0a; border: 1px solid var(--red);   color: var(--red);   border-radius: 5px; font-size: .7rem; cursor: pointer; }
     .btn-g:hover { background: #166534; } .btn-r:hover { background: #7f1d1d; }
 
     /* Portfolio table */
     .port-table { width: 100%; font-size: .72rem; border-collapse: collapse; }
-    .port-table th { color: var(--muted); text-align: left; padding: 3px 4px; font-size: .6rem; text-transform: uppercase; font-weight: 600; }
-    .port-table td { padding: 4px; border-top: 1px solid var(--border); }
+    .port-table th { color: var(--muted); text-align: left; padding: 4px 5px;
+                     font-size: .58rem; text-transform: uppercase; font-weight: 700; }
+    .port-table td { padding: 5px; border-top: 1px solid var(--border); }
 
-    /* Footer */
-    .footer { height: 52px; background: #040810; border-top: 1px solid var(--border);
-              display: flex; align-items: center; padding: 0 14px; gap: 10px; overflow: hidden; }
+    /* ── GOALS ───────────────────────────────────────────────────────────── */
+    .goals-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 8px; }
+    .goal-card  { background: var(--card2); border: 1px solid var(--border); border-radius: 8px; padding: 11px 13px; }
+    .goal-card.done { opacity: .42; border-color: #182840; }
+    .goal-card.next { border-color: var(--yellow); background: #1a1400; }
+    .goal-title  { font-size: .82rem; font-weight: 700; }
+    .goal-desc   { font-size: .68rem; color: var(--muted); margin-top: 3px; }
+    .goal-reward { font-size: .67rem; margin-top: 7px; display: flex; gap: 8px; }
+    .goal-reward span { padding: 2px 8px; border-radius: 4px; }
+    .rew-cash    { background: #1a3a14; color: var(--green); }
+    .rew-xp      { background: #2a1a3a; color: var(--purple); }
+    .done-check  { color: var(--green); float: right; font-size: 1.05rem; }
+
+    /* ── ANALYTICS ───────────────────────────────────────────────────────── */
+    .analytics-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 14px; }
+    @media (max-width: 800px) { .analytics-grid { grid-template-columns: 1fr; } }
+    .ana-card { background: var(--card2); border: 1px solid var(--border); border-radius: 8px; padding: 13px; }
+
+    /* ── SIDEBAR CARDS (stocks right panel) ──────────────────────────────── */
+    .side-card { background: var(--card2); border: 1px solid var(--border); border-radius: 8px; padding: 12px; margin-bottom: 10px; }
+
+    /* ── FOOTER ──────────────────────────────────────────────────────────── */
+    .footer {
+      height: var(--footer); background: #040810;
+      border-top: 1px solid var(--border);
+      display: flex; align-items: center; padding: 0 16px; gap: 10px; overflow: hidden;
+    }
     .news-feed { display: flex; gap: 8px; flex: 1; overflow: hidden; align-items: center; }
-    .news-chip { padding: 3px 9px; border-radius: 12px; font-size: .65rem; white-space: nowrap; flex-shrink: 0; }
-    .news-chip.up   { background: #14532d44; border: 1px solid var(--green); color: var(--green); }
-    .news-chip.down { background: #450a0a44; border: 1px solid var(--red);   color: var(--red); }
-    .news-chip.mega { background: #2a1a0044; border: 1px solid var(--yellow); color: var(--yellow); }
+    .news-chip { padding: 3px 10px; border-radius: 12px; font-size: .64rem; white-space: nowrap; flex-shrink: 0; }
+    .news-chip.up   { background: #14532d33; border: 1px solid var(--green); color: var(--green); }
+    .news-chip.down { background: #450a0a33; border: 1px solid var(--red);   color: var(--red); }
+    .news-chip.mega { background: #2a1a0033; border: 1px solid var(--yellow); color: var(--yellow); }
     .trend-pill { padding: 3px 8px; border-radius: 10px; font-size: .62rem; flex-shrink: 0; }
-    .trend-pill.up   { background: #14532d66; border: 1px solid var(--green); color: var(--green); }
-    .trend-pill.down { background: #450a0a66; border: 1px solid var(--red);   color: var(--red); }
-    .btn-end { margin-left: auto; padding: 9px 24px; background: var(--cyan2); border: none; border-radius: 7px;
-               color: #fff; font-weight: 700; font-size: .85rem; cursor: pointer; flex-shrink: 0; }
+    .trend-pill.up   { background: #14532d55; border: 1px solid var(--green); color: var(--green); }
+    .trend-pill.down { background: #450a0a55; border: 1px solid var(--red);   color: var(--red); }
+    .btn-end {
+      margin-left: auto; padding: 9px 26px;
+      background: var(--cyan2); border: none; border-radius: 7px;
+      color: #fff; font-weight: 700; font-size: .85rem;
+      cursor: pointer; flex-shrink: 0;
+    }
     .btn-end:hover { background: #0369a1; }
     .btn-end:disabled { background: #1e3050; cursor: not-allowed; }
 
-    /* Toasts */
+    /* ── TOASTS ──────────────────────────────────────────────────────────── */
     .toast-wrap { position: fixed; bottom: 62px; right: 16px; z-index: 999; display: flex; flex-direction: column; gap: 6px; }
     .toast { padding: 8px 14px; border-radius: 7px; font-size: .78rem; font-weight: 600; max-width: 280px; animation: tslide .2s ease; }
-    .toast.ok  { background: #14532d; border: 1px solid var(--green); color: var(--green); }
-    .toast.err { background: #450a0a; border: 1px solid var(--red);   color: var(--red); }
-    .toast.inf { background: #1e3a5f; border: 1px solid var(--cyan);  color: var(--cyan); }
-    .toast.goal{ background: #2a1a00; border: 1px solid var(--yellow); color: var(--yellow); }
+    .toast.ok   { background: #14532d; border: 1px solid var(--green); color: var(--green); }
+    .toast.err  { background: #450a0a; border: 1px solid var(--red);   color: var(--red); }
+    .toast.inf  { background: #1e3a5f; border: 1px solid var(--cyan);  color: var(--cyan); }
+    .toast.goal { background: #2a1a00; border: 1px solid var(--yellow); color: var(--yellow); }
     @keyframes tslide { from { opacity:0; transform: translateY(8px); } to { opacity:1; transform: translateY(0); } }
 
-    /* Modals */
+    /* ── MODALS ──────────────────────────────────────────────────────────── */
     .modal-content { background: var(--card); border: 1px solid var(--border); color: var(--text); }
     .modal-header, .modal-footer { border-color: var(--border); }
     .btn-close { filter: invert(1); }
     .sum-row { display: flex; justify-content: space-between; padding: 5px 0; border-bottom: 1px solid var(--border); font-size: .82rem; }
     .sum-row:last-child { border-bottom: none; }
     .sum-row .lbl { color: var(--muted); }
-    .sold-item { padding: 4px 0; border-bottom: 1px solid var(--border); font-size: .76rem; }
+    .sold-item { padding: 5px 0; border-bottom: 1px solid var(--border); font-size: .76rem; }
     .sold-item:last-child { border-bottom: none; }
-    .goal-won { background: #1a1400; border: 1px solid var(--yellow); border-radius: 7px; padding: 8px 12px; margin-top: 4px; font-size: .78rem; }
+    .goal-won { background: #1a1400; border: 1px solid var(--yellow); border-radius: 7px; padding: 8px 12px; margin-top: 5px; font-size: .78rem; }
     .goal-won strong { color: var(--yellow); }
 
-    /* Misc */
+    /* ── MISC ────────────────────────────────────────────────────────────── */
     .tc { color: var(--cyan) !important; }
     .tg { color: var(--green) !important; }
     .tr { color: var(--red) !important; }
     .ty { color: var(--yellow) !important; }
     .tp { color: var(--purple) !important; }
-    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar { width: 4px; height: 4px; }
     ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 99px; }
-    .empty-state { text-align: center; padding: 32px 16px; color: var(--muted); font-size: .82rem; }
+    .empty-state { text-align: center; padding: 48px 20px; color: var(--muted); font-size: .82rem; line-height: 1.7; }
+
+    /* ── DAY TRADING ──────────────────────────────────────────────────────── */
+    .dt-position {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      margin-bottom: 10px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .dt-position > div { font-size: 0.85rem; }
+    .dt-position strong { color: var(--cyan); font-size: 1.05em; }
+    .dt-position input {
+      padding: 6px 8px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      color: var(--text);
+      font-size: 0.85em;
+      margin-right: 6px;
+    }
+    .btn-sm {
+      padding: 6px 12px;
+      background: var(--cyan);
+      border: none;
+      color: #fff;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 0.85em;
+      font-weight: 600;
+      transition: all 0.2s;
+    }
+    .btn-sm:hover { background: #06b6d4; transform: translateY(-1px); }
+    .btn-sm:active { transform: translateY(0); }
+
+    /* ── MOBILE RESPONSIVE ENHANCEMENTS ────────────────────────────────── */
+    @media (max-width: 768px) {
+      :root {
+        --hud: 64px;
+        --tabbar: 64px;
+      }
+      
+      .hud {
+        padding: 0 12px;
+        gap: 10px;
+        flex-wrap: wrap;
+        height: auto;
+        min-height: var(--hud);
+      }
+      
+      .hud-brand { font-size: 1.4rem; }
+      .hud-stat { min-width: 70px; }
+      .hud-stat .lbl { font-size: .7rem; }
+      .hud-stat .val { font-size: 1.1rem; }
+      
+      .tab-bar {
+        padding: 10px 8px;
+        gap: 10px;
+        min-height: 64px;
+      }
+      
+      .tab {
+        padding: 16px 24px;
+        font-size: 1.15rem;
+        min-height: 56px;
+        gap: 10px;
+      }
+      
+      .tab-badge {
+        font-size: .65rem;
+        padding: 1px 6px;
+      }
+      
+      .content {
+        padding: 16px 12px;
+      }
+      
+      .sec {
+        font-size: 1rem;
+        margin-bottom: 14px;
+      }
+      
+      .prod-card, .inv-card, .stock-card {
+        padding: 18px;
+        font-size: 1rem;
+      }
+      
+      .btn-end {
+        font-size: 1.1rem;
+        padding: 16px 28px;
+        min-height: 54px;
+      }
+      
+      .footer {
+        height: auto;
+        min-height: var(--footer);
+        padding: 10px 12px;
+        flex-wrap: wrap;
+      }
+    }
+
+    /* Extra small screens */
+    @media (max-width: 480px) {
+      .hud-brand { font-size: 1.2rem; }
+      .hud-sep { display: none; } /* Hide separators on very small screens */
+      .xp-wrap { max-width: 150px; }
+      
+      .tab {
+        padding: 18px 28px;
+        font-size: 1.2rem;
+        min-height: 58px;
+      }
+      
+      .prod-grid, .stocks-grid {
+        grid-template-columns: 1fr !important;
+      }
+    }
   </style>
 </head>
 <body>
 
-<!-- ═══ HUD ════════════════════════════════════════════════════════════ -->
+{# ── Jinja category → color map (used for inventory card borders) ── #}
+{% set J_COLORS = {
+  'Electronics': '#00d4ff',
+  'Computers': '#0ea5e9',
+  'Video Games': '#8b5cf6',
+  'Toys & Games': '#a78bfa',
+  'Sports & Outdoors': '#22c55e',
+  'Clothing': '#f97316',
+  'Health & Personal Care': '#ec4899',
+  'Home & Kitchen': '#f59e0b',
+  'Books': '#d97706',
+  'Music': '#7c3aed',
+  'Beauty': '#f472b6',
+  'Automotive': '#ef4444',
+  'Automotive Replacement Parts': '#ef4444',
+  'Lights, Bulbs & Indicators': '#facc15',
+  'Food & Grocery': '#10b981',
+  'Office Products': '#64748b',
+  'Baby Stationery': '#14b8a6',
+  'Baby Gifts': '#14b8a6',
+} %}
+
+<!-- ═══ HUD ════════════════════════════════════════════════════════════════ -->
 <div class="hud">
   <div class="hud-brand">🦈 MarketShark <span>$30 Challenge</span></div>
   <div class="hud-sep"></div>
@@ -211,278 +543,568 @@
     <span class="lbl">Day</span>
     <span class="val">{{ turn }}</span>
   </div>
-  <div class="hud-sep"></div>
-  <div class="xp-wrap">
-    <div class="xp-lbl">
-      <span>{{ level_info.emoji }} {{ level_info.name }}</span>
-      <span>{% if level_info.xp_next %}{{ xp }}/{{ level_info.xp_next }} XP{% else %}MAX{% endif %}</span>
-    </div>
-    <div class="xp-bar"><div class="xp-fill" style="width:{{ level_info.progress_pct }}%;background:{{ level_info.color }};"></div></div>
-  </div>
-  <div class="hud-sep"></div>
-  <div class="hud-stat">
-    <span class="lbl">Goals</span>
-    <span class="val ty">{{ completed_count }}/{{ goals|length }}</span>
-  </div>
-  <form method="POST" action="/reset" onsubmit="return confirm('Reset to $30? All progress lost.')">
+  <button class="btn-new" onclick="showInfoModal()" style="margin-right: 6px;">ℹ️ Help</button>
+  <form method="POST" action="/reset" onsubmit="return confirm('Reset to $30? All progress will be lost.')" style="display: inline;">
     <button type="submit" class="btn-new">New Game</button>
   </form>
 </div>
 
-<!-- ═══ MAIN GRID ══════════════════════════════════════════════════════ -->
-<div class="game-grid">
+<!-- ═══ TAB BAR ════════════════════════════════════════════════════════════ -->
+<div class="tab-bar">
+  <!-- E-Commerce group -->
+  <button class="tab active" data-tab="catalog" onclick="showTab('catalog')">
+    📦 Catalog
+  </button>
+  <button class="tab" data-tab="pallets" onclick="showTab('pallets')">
+    🎁 Pallets
+  </button>
+  <button class="tab" data-tab="inventory" onclick="showTab('inventory')">
+    🗃️ Inventory
+    <span class="tab-badge" id="inv-cnt">{{ inventory|length }}</span>
+  </button>
+  <div class="tab-divider"></div>
+  <!-- Market group -->
+  <button class="tab" data-tab="stocks" onclick="showTab('stocks')">
+    📈 Stock Exchange
+    {% if portfolio.total_value > 0 %}
+    <span class="tab-badge" style="color:var(--green);border-color:rgba(34,197,94,.3);">
+      ${{ "%.0f"|format(portfolio.total_value) }}
+    </span>
+    {% endif %}
+  </button>
+  <button class="tab" data-tab="daytrading" onclick="showTab('daytrading')">
+    ⚡ Day Trading
+    <span class="tab-badge" id="daytrade-positions">0</span>
+  </button>
+  <div class="tab-divider"></div>
+  <!-- Progress group -->
+  <button class="tab" data-tab="goals" onclick="showTab('goals')">
+    🎯 Goals
+    <span class="tab-badge">{{ completed_count }}/{{ goals|length }}</span>
+  </button>
+  {% if level_info.level >= 2 %}
+  <button class="tab" data-tab="analytics" onclick="showTab('analytics')">
+    📊 Analytics
+  </button>
+  {% endif %}
+  <div class="tab-divider"></div>
+  <button class="tab" data-tab="rivals" onclick="showTab('rivals')">
+    🦈 Rivals
+  </button>
+</div>
 
-  <!-- ─── LEFT: E-COM HQ ──────────────────────────────────────────── -->
-  <div class="panel">
-    <div class="sec">🛒 E-Commerce HQ</div>
-    <div class="tabs">
-      <button class="tab active" onclick="showTab('catalog')">📦 Catalog</button>
-      <button class="tab" onclick="showTab('inventory')">🗃️ Inventory <span id="inv-cnt" style="background:#1e3050;border-radius:3px;padding:1px 4px;font-size:.62rem;margin-left:3px;">{{ inventory|length }}</span></button>
-      {% if level_info.level >= 2 %}<button class="tab" onclick="showTab('analytics')">📊 Analytics</button>{% endif %}
-      <button class="tab" onclick="showTab('goals')">🎯 Goals <span style="background:#2a1a00;border-radius:3px;padding:1px 4px;font-size:.62rem;margin-left:3px;color:var(--yellow);">{{ completed_count }}/{{ goals|length }}</span></button>
-    </div>
+<!-- ═══ MAIN CONTENT ════════════════════════════════════════════════════════ -->
+<div class="main-content">
 
-    <!-- CATALOG -->
-    <div id="tab-catalog">
-      <div class="filters">
-        <select id="cat-filter" onchange="loadCatalog(1)">
+  <!-- ─── CATALOG TAB ───────────────────────────────────────────────────── -->
+  <div id="tab-catalog">
+
+
+    <div class="filter-bar">
+      <div class="filter-group">
+        <select id="cat-filter" onchange="loadCatalog(1)" title="Filter by category">
           <option value="All">All Categories</option>
           {% for c in categories %}<option value="{{ c }}">{{ c }}</option>{% endfor %}
         </select>
-        <select id="sort-filter" onchange="loadCatalog(1)">
-          <option value="price_asc">💲 Price ↑</option>
-          <option value="price_desc">💲 Price ↓</option>
+        <select id="sort-filter" onchange="loadCatalog(1)" title="Sort by">
+          <option value="price_asc">Price ↑</option>
+          <option value="price_desc">Price ↓</option>
           <option value="rating">⭐ Rating</option>
           <option value="reviews">💬 Reviews</option>
           <option value="demand">🔥 Demand</option>
         </select>
-        <input type="text" id="cat-search" placeholder="Search…" oninput="debounce()" />
       </div>
-      <div class="prod-grid" id="prod-grid"><div class="empty-state">Loading…</div></div>
-      <div class="pager" id="pager"></div>
+      <div class="filter-search">
+        <input type="text" id="cat-search" placeholder="🔍  Search products…" oninput="debounce()" />
+      </div>
     </div>
+    <div class="prod-grid" id="prod-grid">
+      <div class="empty-state">Loading catalog…</div>
+    </div>
+    <div class="pager" id="pager"></div>
+  </div>
 
-    <!-- INVENTORY -->
-    <div id="tab-inventory" style="display:none;">
-      {% if inventory %}
-        {% for asin, item in inventory.items() %}
-        <div class="inv-card">
-          <div class="inv-top">
-            <div>
-              <div class="inv-title">{{ item.title }}</div>
-              <div class="inv-meta">{{ item.category }} · ⭐{{ item.stars }} · {{ item.reviews|default(0)|int }} reviews · 🔥{{ item.boughtInLastMonth|default(0)|int }}/mo</div>
+  <!-- ─── PALLETS TAB ───────────────────────────────────────────────────── -->
+  <div id="tab-pallets" style="display:none;">
+    <div class="pallet-section" style="padding:1rem;background:linear-gradient(135deg,#1e1b4b 0%,#312e81 100%);border-radius:12px;border:1px solid #4f46e5;">
+      <h3 style="margin:0 0 0.75rem;color:#a5b4fc;font-size:1rem;">🎁 Mystery Warehouse Pallets</h3>
+      <p style="margin:0 0 1rem;color:#94a3b8;font-size:0.8rem;">Buy sealed pallets for a chance at high-value items. Items auto-added to your inventory!</p>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0.75rem;">
+        <!-- Returned Goods Pallet -->
+        <div class="pallet-card" style="background:#1e293b;border:1px solid #334155;border-radius:10px;padding:1rem;text-align:center;transition:all .2s;">
+          <div style="font-size:2rem;margin-bottom:0.5rem;">📦</div>
+          <h4 style="margin:0 0 0.25rem;color:#e2e8f0;font-size:0.9rem;">Returned Goods Pallet</h4>
+          <p style="margin:0 0 0.5rem;color:#64748b;font-size:0.7rem;">3–5 random items • $35–$60 retail value</p>
+          <button onclick="buyPallet('returned_goods')" class="pallet-btn" style="background:#10b981;color:#fff;border:none;border-radius:6px;padding:0.4rem 1rem;cursor:pointer;font-weight:600;font-size:0.8rem;">Buy – $25</button>
+        </div>
+        <!-- Tech & Electronics Vault -->
+        <div class="pallet-card" style="background:#1e293b;border:1px solid #334155;border-radius:10px;padding:1rem;text-align:center;transition:all .2s;">
+          <div style="font-size:2rem;margin-bottom:0.5rem;">🔌</div>
+          <h4 style="margin:0 0 0.25rem;color:#e2e8f0;font-size:0.9rem;">Tech & Electronics Vault</h4>
+          <p style="margin:0 0 0.5rem;color:#64748b;font-size:0.7rem;">2–4 tech items • High margin potential</p>
+          <button onclick="buyPallet('tech_vault')" class="pallet-btn" style="background:#6366f1;color:#fff;border:none;border-radius:6px;padding:0.4rem 1rem;cursor:pointer;font-weight:600;font-size:0.8rem;">Buy – $65</button>
+        </div>
+        <!-- Overstock Mega-Crate -->
+        <div class="pallet-card" style="background:#1e293b;border:1px solid #334155;border-radius:10px;padding:1rem;text-align:center;transition:all .2s;">
+          <div style="font-size:2rem;margin-bottom:0.5rem;">🏗️</div>
+          <h4 style="margin:0 0 0.25rem;color:#e2e8f0;font-size:0.9rem;">Overstock Mega-Crate</h4>
+          <p style="margin:0 0 0.5rem;color:#64748b;font-size:0.7rem;">6–10 items • 15% chance for Ultra-Rare!</p>
+          <button onclick="buyPallet('overstock_mega')" class="pallet-btn" style="background:#f59e0b;color:#1e293b;border:none;border-radius:6px;padding:0.4rem 1rem;cursor:pointer;font-weight:600;font-size:0.8rem;">Buy – $120</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── INVENTORY TAB ─────────────────────────────────────────────────── -->
+  <div id="tab-inventory" style="display:none;">
+    {% if inventory %}
+    <div class="inv-grid">
+      {% for asin, item in inventory.items() %}
+      {% set cat_clr = J_COLORS.get(item.category, '#475569') %}
+      <div class="inv-card" style="--cat-clr:{{ cat_clr }};">
+        <div class="inv-top">
+          <div style="flex:1;min-width:0;">
+            <div style="font-size:.57rem;font-weight:800;letter-spacing:.06em;color:{{ cat_clr }};text-transform:uppercase;margin-bottom:3px;">
+              {{ item.category }}
             </div>
-            <span class="qty-pill">×{{ item.qty }}</span>
+            <div class="inv-title">{{ item.title }}</div>
+            <div class="inv-meta" style="margin-top:2px;">
+              ⭐{{ item.stars }} &nbsp;·&nbsp; {{ item.reviews|default(0)|int }} reviews &nbsp;·&nbsp; 🔥{{ item.boughtInLastMonth|default(0)|int }}/mo
+            </div>
           </div>
-          <div class="inv-meta" style="margin-top:4px;">
-            Cost: <strong style="color:var(--text);">${{ "%.2f"|format(item.wholesale_cost) }}</strong>
-            &nbsp;·&nbsp; Listed: <strong class="tc">${{ "%.2f"|format(item.retail_price) }}</strong>
-            &nbsp;·&nbsp; Margin: <strong class="tg">{{ "%.0f"|format(((item.retail_price - item.wholesale_cost) / item.wholesale_cost) * 100) }}%</strong>
-            {% set cat_trend = category_trends.get(item.category, {}) %}
-            {% if cat_trend %}
-              &nbsp;·&nbsp; <span class="{{ 'tg' if cat_trend.multiplier >= 1.0 else 'tr' }}">{{ '🔥 Trending ×' if cat_trend.multiplier >= 1.0 else '📉 Slump ×' }}{{ "%.2f"|format(cat_trend.multiplier) }}</span>
+          <span class="qty-pill">×{{ item.qty }}</span>
+        </div>
+        <div class="inv-stats">
+          <span>Cost: <strong>${{ "%.2f"|format(item.wholesale_cost) }}</strong></span>
+          <span>Listed: <strong class="tc">${{ "%.2f"|format(item.retail_price) }}</strong></span>
+          <span>Margin: <strong class="tg">{{ "%.0f"|format(((item.retail_price - item.wholesale_cost) / item.wholesale_cost) * 100) }}%</strong></span>
+          {% set cat_trend = category_trends.get(item.category, {}) %}
+          {% if cat_trend %}
+          <span class="{{ 'tg' if cat_trend.multiplier >= 1.0 else 'tr' }}">
+            {{ '🔥×' if cat_trend.multiplier >= 1.0 else '📉×' }}{{ "%.2f"|format(cat_trend.multiplier) }}
+          </span>
+          {% endif %}
+        </div>
+        <div class="inv-row">
+          <label>Retail $</label>
+          <input type="number" step="0.01" min="0.01" value="{{ item.retail_price }}" id="r-{{ asin }}" />
+          <label>Mktg $/day</label>
+          <input type="number" step="1" min="0" value="{{ item.marketing_budget }}" id="m-{{ asin }}" />
+          <button class="btn-save" onclick="saveListing('{{ asin }}')">Save</button>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+      🛒 Inventory empty.<br>
+      Browse the <strong style="color:var(--cyan);">Catalog</strong> tab to source wholesale products.
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- ─── STOCKS TAB ────────────────────────────────────────────────────── -->
+  <div id="tab-stocks" style="display:none;">
+    <div class="stocks-layout">
+
+      <!-- Left: stock grid -->
+      <div>
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+          <div class="sec" style="margin:0;">📈 Live Market Prices</div>
+          <span style="font-size:.6rem;color:var(--muted);">Click a card to trade</span>
+        </div>
+
+        {% if active_events %}
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;">
+          {% for ev in active_events %}
+          <span style="background:rgba(245,158,11,.1);border:1px solid rgba(245,158,11,.3);color:var(--yellow);
+                       font-size:.6rem;padding:3px 9px;border-radius:20px;white-space:nowrap;">
+            ⚡ {{ ev.title[:35] }}{% if ev.title|length > 35 %}…{% endif %} · {{ ev.duration }}d
+          </span>
+          {% endfor %}
+        </div>
+        {% endif %}
+
+        <div class="stocks-grid" id="stocks-grid">
+          {% for ticker, stock in stock_prices.items() %}
+          {% set holding = namespace(found=False, shares=0, pnl=0, val=0) %}
+          {% for h in portfolio.holdings %}{% if h.ticker == ticker %}
+            {% set holding.found = True %}
+            {% set holding.shares = h.shares %}
+            {% set holding.pnl = h.pnl %}
+            {% set holding.val = h.market_value %}
+          {% endif %}{% endfor %}
+
+          <div class="sc {% if stock.get('event_adjusted') %}ev-adjusted{% endif %}"
+               id="sc-{{ ticker }}" onclick="toggleStock('{{ ticker }}')">
+            <div class="sc-top">
+              <span class="sc-ticker" style="color:{{ stock.color }};">{{ stock.emoji }} {{ ticker }}</span>
+              <span class="sc-price">${{ "%.2f"|format(stock.price) }}</span>
+            </div>
+            <div class="sc-bottom">
+              <span class="sc-sector">{{ stock.sector }}</span>
+              <span class="sc-change {{ 'tg' if stock.change_pct >= 0 else 'tr' }}">
+                {{ '+' if stock.change_pct >= 0 else '' }}{{ "%.2f"|format(stock.change_pct) }}%
+              </span>
+            </div>
+            {% if stock.get('event_adjusted') %}
+            <div class="sc-ev-hint">⚡ Event-adjusted price</div>
+            {% endif %}
+            {% if holding.found %}
+            <div class="sc-pos">
+              {{ holding.shares }} shares &nbsp;·&nbsp;
+              <span class="{{ 'tg' if holding.pnl >= 0 else 'tr' }}">
+                {{ '+' if holding.pnl >= 0 else '' }}${{ "%.2f"|format(holding.pnl) }}
+              </span>
+            </div>
+            {% endif %}
+            <div class="sc-trade" id="trade-{{ ticker }}">
+              <div class="trade-row">
+                <label>Invest $</label>
+                <input type="number" min="0.01" step="1" placeholder="amount"
+                       id="b-{{ ticker }}" onclick="event.stopPropagation()" />
+                <button class="btn-g" onclick="event.stopPropagation(); buyStock('{{ ticker }}')">Buy</button>
+              </div>
+              {% if holding.found %}
+              <div class="trade-row">
+                <label>Sell shares</label>
+                <input type="number" min="0.0001" step="0.001" placeholder="{{ holding.shares }}"
+                       id="s-{{ ticker }}" onclick="event.stopPropagation()" />
+                <button class="btn-r" onclick="event.stopPropagation(); sellStock('{{ ticker }}')">Sell</button>
+              </div>
+              {% endif %}
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <!-- Right: sidebar — portfolio + chart + next goal + active events -->
+      <div>
+        {% if portfolio.holdings %}
+        <div class="side-card">
+          <div class="sec">💼 My Portfolio</div>
+          <table class="port-table">
+            <tr><th>Stock</th><th>Value</th><th>P&amp;L</th></tr>
+            {% for h in portfolio.holdings %}
+            <tr>
+              <td>{{ h.emoji }} {{ h.ticker }}</td>
+              <td class="tc">${{ "%.2f"|format(h.market_value) }}</td>
+              <td class="{{ 'tg' if h.pnl >= 0 else 'tr' }}">
+                {{ '+' if h.pnl >= 0 else '' }}${{ "%.2f"|format(h.pnl) }}
+              </td>
+            </tr>
+            {% endfor %}
+            <tr style="font-weight:700;border-top:2px solid var(--border);">
+              <td>Total</td>
+              <td class="tc">${{ "%.2f"|format(portfolio.total_value) }}</td>
+              <td class="{{ 'tg' if portfolio.unrealized_pnl >= 0 else 'tr' }}">
+                {{ '+' if portfolio.unrealized_pnl >= 0 else '' }}${{ "%.2f"|format(portfolio.unrealized_pnl) }}
+              </td>
+            </tr>
+          </table>
+        </div>
+        {% endif %}
+
+        <!-- Net worth chart -->
+        <div class="side-card">
+          <div class="sec">📈 Net Worth History</div>
+          <canvas id="nwChart" height="120"></canvas>
+        </div>
+
+        <!-- Next goal -->
+        {% set ng = namespace(found=False) %}
+        {% for g in goals %}{% if not g.completed and not ng.found %}
+          {% set ng.found = True %}
+          <div style="background:#1a1400;border:1px solid var(--yellow);border-radius:8px;padding:10px 12px;margin-bottom:10px;">
+            <div style="font-size:.58rem;color:var(--yellow);text-transform:uppercase;letter-spacing:.08em;margin-bottom:3px;">🎯 Next Goal</div>
+            <div style="font-size:.8rem;font-weight:700;">{{ g.title }}</div>
+            <div style="font-size:.67rem;color:var(--muted);margin-top:2px;">{{ g.desc }}</div>
+            {% if g.reward_cash > 0 %}
+            <span style="display:inline-block;margin-top:6px;padding:2px 8px;border-radius:4px;
+                         background:#1a3a14;color:var(--green);font-size:.63rem;">
+              +${{ "%.2f"|format(g.reward_cash) }} reward
+            </span>
             {% endif %}
           </div>
-          <div class="inv-row">
-            <label>Retail $</label>
-            <input type="number" step="0.01" min="0.01" value="{{ item.retail_price }}" id="r-{{ asin }}" />
-            <label>Mktg $/day</label>
-            <input type="number" step="1" min="0" value="{{ item.marketing_budget }}" id="m-{{ asin }}" />
-            <button class="btn-save" onclick="saveListing('{{ asin }}')">Save</button>
+        {% endif %}{% endfor %}
+
+        <!-- Active events detail -->
+        {% if active_events %}
+        <div class="side-card">
+          <div class="sec">⚡ Active Events</div>
+          {% for ev in active_events %}
+          <div style="padding:7px 0;{% if not loop.last %}border-bottom:1px solid var(--border);{% endif %}">
+            <div style="font-size:.73rem;font-weight:700;">{{ ev.title }}</div>
+            <div style="font-size:.62rem;color:var(--muted);margin-top:2px;line-height:1.4;">
+              {{ ev.description[:80] }}{% if ev.description|length > 80 %}…{% endif %}
+            </div>
+            <div style="margin-top:4px;display:flex;gap:6px;flex-wrap:wrap;">
+              {% for cat, m in ev.category_effects.items() %}
+              <span style="font-size:.57rem;padding:1px 6px;border-radius:3px;
+                           background:{% if m >= 1.0 %}rgba(34,197,94,.12){% else %}rgba(239,68,68,.12){% endif %};
+                           color:{% if m >= 1.0 %}var(--green){% else %}var(--red){% endif %};
+                           border:1px solid {% if m >= 1.0 %}rgba(34,197,94,.3){% else %}rgba(239,68,68,.3){% endif %};">
+                {{ cat }} {{ '+' if m >= 1.0 else '' }}{{ "%.0f"|format((m-1)*100) }}%
+              </span>
+              {% endfor %}
+              <span style="font-size:.57rem;color:var(--muted);">⏱ {{ ev.duration }}d left</span>
+            </div>
           </div>
+          {% endfor %}
         </div>
-        {% endfor %}
-      {% else %}
-        <div class="empty-state">Inventory empty.<br>Browse the Catalog to buy wholesale products.</div>
-      {% endif %}
+        {% endif %}
+      </div>
+
+    </div><!-- /stocks-layout -->
+  </div>
+
+  <!-- ─── GOALS TAB ──────────────────────────────────────────────────────── -->
+  <div id="tab-goals" style="display:none;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <div class="sec" style="margin:0;">🎯 Goals</div>
+      <span style="font-size:.7rem;color:var(--muted);">{{ completed_count }} / {{ goals|length }} complete</span>
+    </div>
+    <!-- Progress bar -->
+    <div style="height:6px;background:var(--border);border-radius:99px;margin-bottom:16px;">
+      <div style="height:100%;border-radius:99px;background:var(--yellow);transition:width .4s;
+                  width:{{ (completed_count / goals|length * 100)|int }}%;"></div>
     </div>
 
-    <!-- ANALYTICS (level 2+) -->
-    {% if level_info.level >= 2 %}
-    <div id="tab-analytics" style="display:none;">
-      <div style="background:var(--card2);border:1px solid var(--border);border-radius:7px;padding:12px;margin-bottom:10px;">
+    <div class="goals-grid">
+      {% set ns = namespace(first_active=True) %}
+      {% for goal in goals %}
+        {% if not goal.completed %}
+        <div class="goal-card {{ 'next' if ns.first_active else '' }}">
+          {% set ns.first_active = False %}
+          <div class="goal-title">{{ goal.title }}</div>
+          <div class="goal-desc">{{ goal.desc }}</div>
+          <div class="goal-reward">
+            {% if goal.reward_cash > 0 %}<span class="rew-cash">+${{ "%.2f"|format(goal.reward_cash) }}</span>{% endif %}
+            {% if goal.reward_xp > 0 %}<span class="rew-xp">+{{ goal.reward_xp }} XP</span>{% endif %}
+          </div>
+        </div>
+        {% endif %}
+      {% endfor %}
+    </div>
+
+    {% if completed_count > 0 %}
+    <div style="margin:18px 0 10px;" class="sec">✅ Completed</div>
+    <div class="goals-grid">
+      {% for goal in goals %}
+        {% if goal.completed %}
+        <div class="goal-card done">
+          <span class="done-check">✓</span>
+          <div class="goal-title">{{ goal.title }}</div>
+          <div class="goal-desc" style="font-size:.63rem;">{{ goal.desc }}</div>
+        </div>
+        {% endif %}
+      {% endfor %}
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- ─── ANALYTICS TAB (level 2+) ──────────────────────────────────────── -->
+  {% if level_info.level >= 2 %}
+  <div id="tab-analytics" style="display:none;">
+    <div class="analytics-grid">
+      <div class="ana-card">
         <div class="sec">📈 Net Worth History</div>
-        <canvas id="nwChart" height="150"></canvas>
+        <canvas id="nwChart2" height="160"></canvas>
       </div>
-      <div style="background:var(--card2);border:1px solid var(--border);border-radius:7px;padding:12px;">
-        <div class="sec">🌊 Active Trends</div>
+      <div class="ana-card">
+        <div class="sec" style="margin-bottom:10px;">🌊 Active Trends</div>
         {% if category_trends %}
           {% for cat, t in category_trends.items() %}
-          <div style="display:flex;justify-content:space-between;font-size:.78rem;padding:4px 0;border-bottom:1px solid var(--border);">
+          <div style="display:flex;justify-content:space-between;font-size:.78rem;
+                      padding:5px 0;border-bottom:1px solid var(--border);">
             <span>{{ cat }}</span>
-            <span class="{{ 'tg' if t.multiplier >= 1.0 else 'tr' }}">×{{ "%.2f"|format(t.multiplier) }} <span style="color:var(--muted);">({{ t.turns_remaining }}d)</span></span>
+            <span class="{{ 'tg' if t.multiplier >= 1.0 else 'tr' }}">
+              ×{{ "%.2f"|format(t.multiplier) }}
+              <span style="color:var(--muted);">({{ t.turns_remaining }}d)</span>
+            </span>
           </div>
           {% endfor %}
         {% else %}
           <div style="color:var(--muted);font-size:.78rem;">No active trends right now.</div>
         {% endif %}
-      </div>
-    </div>
-    {% endif %}
-
-    <!-- GOALS -->
-    <div id="tab-goals" style="display:none;">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-        <div class="sec" style="margin:0;">🎯 Your Goals</div>
-        <span style="font-size:.7rem;color:var(--muted);">{{ completed_count }} / {{ goals|length }} complete</span>
-      </div>
-
-      <!-- Progress bar -->
-      <div style="height:6px;background:var(--border);border-radius:99px;margin-bottom:14px;">
-        <div style="height:100%;border-radius:99px;background:var(--yellow);transition:width .4s;width:{{ (completed_count / goals|length * 100)|int }}%;"></div>
-      </div>
-
-      {% set ns = namespace(first_active=True) %}
-      {% for goal in goals %}
-        {% if not goal.completed %}
-          <div class="goal-card {{ 'next' if ns.first_active else '' }}">
-            {% set ns.first_active = False %}
-            <div class="goal-title">{{ goal.title }}</div>
-            <div class="goal-desc">{{ goal.desc }}</div>
-            <div class="goal-reward">
-              {% if goal.reward_cash > 0 %}<span class="rew-cash">+${{ "%.2f"|format(goal.reward_cash) }}</span>{% endif %}
-              {% if goal.reward_xp > 0 %}<span class="rew-xp">+{{ goal.reward_xp }} XP</span>{% endif %}
-            </div>
-          </div>
-        {% endif %}
-      {% endfor %}
-
-      {% if completed_count > 0 %}
-      <div style="margin-top:12px;margin-bottom:6px;" class="sec">✅ Completed</div>
-      {% for goal in goals %}
-        {% if goal.completed %}
-          <div class="goal-card done">
-            <span class="done-check">✓</span>
-            <div class="goal-title">{{ goal.title }}</div>
-            <div class="goal-desc" style="font-size:.65rem;">{{ goal.desc }}</div>
-          </div>
-        {% endif %}
-      {% endfor %}
-      {% endif %}
-    </div>
-  </div>
-
-  <!-- ─── RIGHT: STOCKS ────────────────────────────────────────────── -->
-  <div class="panel" style="border-right:none;">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-      <div class="sec" style="margin:0;">📈 Stock Exchange</div>
-      <span style="font-size:.62rem;color:var(--muted);">Click a stock to trade</span>
-    </div>
-
-    <!-- Compact 2-col grid -->
-    <div class="stocks-grid" id="stocks-grid">
-      {% for ticker, stock in stock_prices.items() %}
-      {% set holding = namespace(found=False, shares=0, pnl=0, pnl_pct=0, val=0) %}
-      {% for h in portfolio.holdings %}{% if h.ticker == ticker %}
-        {% set holding.found = True %}{% set holding.shares = h.shares %}
-        {% set holding.pnl = h.pnl %}{% set holding.pnl_pct = h.pnl_pct %}{% set holding.val = h.market_value %}
-      {% endif %}{% endfor %}
-      <div class="sc" id="sc-{{ ticker }}" onclick="toggleStock('{{ ticker }}')">
-        <div class="sc-top">
-          <span class="sc-ticker" style="color:{{ stock.color }};">{{ stock.emoji }} {{ ticker }}</span>
-          <span class="sc-price">${{ "%.2f"|format(stock.price) }}</span>
+        {% if active_events %}
+        <div class="sec" style="margin-top:14px;">⚡ Live Events</div>
+        {% for ev in active_events %}
+        <div style="font-size:.72rem;padding:4px 0;border-bottom:1px solid var(--border);">
+          {{ ev.title }} <span style="color:var(--muted);">({{ ev.duration }}d)</span>
         </div>
-        <div class="sc-bottom">
-          <span class="sc-sector">{{ stock.sector }}</span>
-          <span class="sc-change {{ 'tg' if stock.change_pct >= 0 else 'tr' }}">
-            {{ '+' if stock.change_pct >= 0 else '' }}{{ "%.2f"|format(stock.change_pct) }}%
-          </span>
-        </div>
-        {% if holding.found %}
-        <div class="sc-pos">
-          {{ holding.shares }} shares · <span class="{{ 'tg' if holding.pnl >= 0 else 'tr' }}">{{ '+' if holding.pnl >= 0 else '' }}${{ "%.2f"|format(holding.pnl) }}</span>
-        </div>
-        {% endif %}
-        <div class="sc-trade" id="trade-{{ ticker }}">
-          <div class="trade-row">
-            <label>Invest $</label>
-            <input type="number" min="0.01" step="1" placeholder="amount" id="b-{{ ticker }}" onclick="event.stopPropagation()" />
-            <button class="btn-g" onclick="event.stopPropagation(); buyStock('{{ ticker }}')">Buy</button>
-          </div>
-          {% if holding.found %}
-          <div class="trade-row">
-            <label>Sell shares</label>
-            <input type="number" min="0.0001" step="0.001" placeholder="{{ holding.shares }}" id="s-{{ ticker }}" onclick="event.stopPropagation()" />
-            <button class="btn-r" onclick="event.stopPropagation(); sellStock('{{ ticker }}')">Sell</button>
-          </div>
-          {% endif %}
-        </div>
-      </div>
-      {% endfor %}
-    </div>
-
-    <!-- Portfolio summary -->
-    {% if portfolio.holdings %}
-    <div style="background:var(--card2);border:1px solid var(--border);border-radius:7px;padding:10px;margin-top:10px;">
-      <div class="sec">💼 Portfolio</div>
-      <table class="port-table">
-        <tr><th>Stock</th><th>Value</th><th>P&amp;L</th></tr>
-        {% for h in portfolio.holdings %}
-        <tr>
-          <td>{{ h.emoji }} {{ h.ticker }}</td>
-          <td class="tc">${{ "%.2f"|format(h.market_value) }}</td>
-          <td class="{{ 'tg' if h.pnl >= 0 else 'tr' }}">{{ '+' if h.pnl >= 0 else '' }}${{ "%.2f"|format(h.pnl) }}</td>
-        </tr>
         {% endfor %}
-        <tr style="font-weight:700;border-top:2px solid var(--border);">
-          <td>Total</td>
-          <td class="tc">${{ "%.2f"|format(portfolio.total_value) }}</td>
-          <td class="{{ 'tg' if portfolio.unrealized_pnl >= 0 else 'tr' }}">{{ '+' if portfolio.unrealized_pnl >= 0 else '' }}${{ "%.2f"|format(portfolio.unrealized_pnl) }}</td>
-        </tr>
-      </table>
-    </div>
-    {% endif %}
-
-    <!-- Net worth mini chart (below level 2 since analytics tab not available) -->
-    {% if level_info.level < 2 %}
-    <div style="background:var(--card2);border:1px solid var(--border);border-radius:7px;padding:10px;margin-top:10px;">
-      <div class="sec">📈 Net Worth</div>
-      <canvas id="nwChart" height="100"></canvas>
-    </div>
-    {% endif %}
-
-    <!-- Next goal teaser -->
-    {% set next_goal = namespace(found=False) %}
-    {% for g in goals %}{% if not g.completed and not next_goal.found %}
-      {% set next_goal.found = True %}
-      <div style="background:#1a1400;border:1px solid var(--yellow);border-radius:7px;padding:8px 10px;margin-top:10px;">
-        <div style="font-size:.62rem;color:var(--yellow);text-transform:uppercase;letter-spacing:.07em;margin-bottom:3px;">🎯 Next Goal</div>
-        <div style="font-size:.78rem;font-weight:700;">{{ g.title }}</div>
-        <div style="font-size:.67rem;color:var(--muted);margin-top:2px;">{{ g.desc }}</div>
-        {% if g.reward_cash > 0 %}<span class="rew-cash" style="display:inline-block;margin-top:5px;padding:2px 7px;border-radius:4px;background:#1a3a14;color:var(--green);font-size:.65rem;">+${{ "%.2f"|format(g.reward_cash) }} reward</span>{% endif %}
+        {% endif %}
       </div>
-    {% endif %}{% endfor %}
+    </div>
   </div>
-</div>
+  {% endif %}
 
-<!-- ═══ FOOTER ═══════════════════════════════════════════════════════ -->
+
+  <!-- ═══ RIVALS TAB ══════════════════════════════════════════════════════ -->
+  <div id="tab-rivals" style="display:none;">
+    <div style="display:flex;gap:20px;flex-wrap:wrap;">
+
+      <!-- Leaderboard Card - ENHANCED -->
+      <div style="flex:1;min-width:340px;background:linear-gradient(135deg, var(--card) 0%, rgba(13,34,68,.4) 100%);border:2px solid var(--border);border-radius:16px;padding:24px;box-shadow:0 4px 20px rgba(0,0,0,.3);">
+        <div style="font-weight:800;font-size:1.2rem;margin-bottom:20px;color:var(--cyan);letter-spacing:.02em;">🏆 RIVAL LEADERBOARD</div>
+        <table style="width:100%;border-collapse:collapse;font-size:.9rem;">
+          <thead>
+            <tr style="border-bottom:2px solid var(--border);color:var(--muted);font-size:.75rem;text-transform:uppercase;letter-spacing:.05em;">
+              <th style="text-align:left;padding:10px 6px;font-weight:800;">Rank</th>
+              <th style="text-align:left;padding:10px 6px;font-weight:800;">Shark</th>
+              <th style="text-align:right;padding:10px 6px;font-weight:800;">Net Worth</th>
+              <th style="text-align:center;padding:10px 6px;font-weight:800;">Streak</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for entry in leaderboard %}
+            <tr style="border-bottom:1px solid var(--border);{% if entry.is_player %}background:linear-gradient(90deg, rgba(0,212,255,.12) 0%, rgba(0,212,255,.04) 100%);{% endif %}transition:all .2s;">
+              <td style="padding:12px 6px;font-weight:800;font-size:1.1rem;">
+                {% if entry.rank == 1 %}👑{% elif entry.rank == 2 %}🥈{% elif entry.rank == 3 %}🥉{% else %}<span style="color:var(--muted);">#{{ entry.rank }}</span>{% endif %}
+              </td>
+              <td style="padding:12px 6px;">
+                <div style="display:flex;align-items:center;gap:8px;">
+                  <span style="font-size:1.5rem;">{{ entry.emoji }}</span>
+                  <div>
+                    <div style="font-weight:700;font-size:.95rem;">{{ entry.name }}
+                      {% if entry.is_player %}<span style="font-size:.7rem;background:var(--cyan);color:#000;padding:2px 8px;border-radius:6px;margin-left:6px;font-weight:800;">YOU</span>{% endif %}
+                    </div>
+                    <div style="font-size:.7rem;color:var(--muted);margin-top:2px;">{{ entry.title }}</div>
+                  </div>
+                </div>
+              </td>
+              <td style="padding:12px 6px;text-align:right;font-weight:800;font-size:1rem;color:var(--green);">${{ "%.2f"|format(entry.net_worth) }}</td>
+              <td style="padding:12px 6px;text-align:center;font-size:1rem;font-weight:700;">
+                {% if entry.streak >= 3 %}<span style="color:#f59e0b;">🔥{{ entry.streak }}</span>{% elif entry.streak > 0 %}<span style="color:var(--cyan);">{{ entry.streak }}</span>{% else %}<span style="color:var(--muted);">-</span>{% endif %}
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Rival Activity Feed Card - ENHANCED -->
+      <div style="flex:1;min-width:300px;background:linear-gradient(135deg, var(--card) 0%, rgba(13,34,68,.4) 100%);border:2px solid var(--border);border-radius:16px;padding:24px;box-shadow:0 4px 20px rgba(0,0,0,.3);">
+        <div style="font-weight:800;font-size:1.2rem;margin-bottom:20px;color:var(--cyan);letter-spacing:.02em;">📡 ACTIVITY FEED</div>
+        {% if rival_ticker %}
+          {% for msg in rival_ticker[:8] %}
+          <div style="font-size:.85rem;padding:12px 14px;margin-bottom:10px;background:rgba(0,212,255,.05);border:1px solid rgba(0,212,255,.2);border-radius:10px;transition:all .2s;line-height:1.5;">
+            {{ msg }}
+          </div>
+          {% endfor %}
+        {% else %}
+          <div style="color:var(--muted);font-size:.9rem;padding:40px 20px;text-align:center;background:rgba(255,255,255,.02);border:1px dashed var(--border);border-radius:10px;">
+            No rival activity yet — end your first day to see what they're up to! 🦈
+          </div>
+        {% endif %}
+      </div>
+
+    </div>
+  </div>
+
+
+
+  <!-- ─── DAY TRADING TAB ────────────────────────────────────────────────── -->
+  <div id="tab-daytrading" style="display:none;">
+
+    <!-- Session Control -->
+    <div style="text-align:center;margin-bottom:20px;">
+      <button id="dt-start-btn" class="btn-action" style="background:var(--cyan2);font-size:1.1rem;padding:14px 28px;" onclick="initDayTrading()">
+        🔄 Start Day Trading Session
+      </button>
+      <div id="dt-status" style="display:none;">
+        <div style="background:rgba(34,197,94,.1);border:1px solid rgba(34,197,94,.3);border-radius:8px;padding:12px;margin-top:12px;">
+          <span style="color:var(--green);font-weight:700;">⚡ SESSION ACTIVE</span>
+          <span style="margin:0 12px;color:var(--muted);">|</span>
+          <span style="color:var(--text);">Tick: <strong id="dt-tick">0</strong> / 30</span>
+          <span style="margin:0 12px;color:var(--muted);">|</span>
+          <span style="color:var(--text);">Ticks Remaining: <strong id="dt-ticks-left">30</strong></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Live Price Ticker -->
+    <div style="background:var(--card2);border:1px solid var(--border);border-radius:8px;padding:12px;margin-bottom:16px;overflow-x:auto;">
+      <div style="font-size:.7rem;color:var(--muted);margin-bottom:6px;">💹 LIVE MARKET PRICES</div>
+      <div id="dt-ticker" style="display:flex;gap:16px;font-size:.9rem;font-weight:600;">
+        <span style="color:var(--muted);">Start session to see prices...</span>
+      </div>
+    </div>
+
+    <!-- Market status cards -->
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-bottom:16px;">
+      <div style="background:var(--card2);border:1px solid var(--border);border-radius:8px;padding:12px;">
+        <div style="font-size:.65rem;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px;">Total Trades</div>
+        <div style="font-size:1.3rem;font-weight:700;color:var(--cyan);" id="dt-trades">0</div>
+      </div>
+      <div style="background:var(--card2);border:1px solid var(--border);border-radius:8px;padding:12px;">
+        <div style="font-size:.65rem;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px;">Realized P&L</div>
+        <div style="font-size:1.3rem;font-weight:700;" id="dt-pnl">$0.00</div>
+      </div>
+      <div style="background:var(--card2);border:1px solid var(--border);border-radius:8px;padding:12px;">
+        <div style="font-size:.65rem;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px;">Open Positions</div>
+        <div style="font-size:1.3rem;font-weight:700;color:var(--purple);" id="dt-open-pos">0</div>
+      </div>
+    </div>
+
+    
+    <!-- Positions & Trading Panel -->
+    <div class="sec">📊 YOUR POSITIONS & TRADING</div>
+    <div id="dt-positions" style="background:var(--card2);border:1px solid var(--border);border-radius:8px;padding:14px;margin-bottom:16px;min-height:150px;">
+      <div style="text-align:center;padding:40px 0;color:var(--muted);font-size:.85rem;">
+        No open positions<br/>Start a trading session and buy stocks to begin
+      </div>
+    </div>
+
+    <!-- Trade History -->
+    <div class="sec">📜 RECENT TRADES</div>
+    <div id="dt-history" style="background:var(--card2);border:1px solid var(--border);border-radius:8px;padding:14px;min-height:120px;max-height:250px;overflow-y:auto;">
+      <div style="text-align:center;padding:30px 0;color:var(--muted);font-size:.85rem;">
+        No trades yet — buy or sell to see history
+      </div>
+    </div>
+
+  </div>
+  </div>
+
+</div><!-- /main-content -->
+
+<!-- ═══ FOOTER ══════════════════════════════════════════════════════════════ -->
 <div class="footer">
   <div class="news-feed">
     {% if event_history %}
-      <span style="font-size:.62rem;color:var(--muted);flex-shrink:0;">📰</span>
+      <span style="font-size:.6rem;color:var(--muted);flex-shrink:0;">📰</span>
       {% for ev in event_history[:4] %}
-      <span class="news-chip {{ 'mega' if ev.is_mega else ('up' if ev.positive else 'down') }}" title="Day {{ ev.turn }}">
-        {{ ev.headline[:55] }}{% if ev.headline|length > 55 %}…{% endif %}
+      <span class="news-chip {{ 'mega' if ev.is_mega else ('up' if ev.positive else 'down') }}"
+            title="Day {{ ev.turn }}">
+        {{ ev.headline[:58] }}{% if ev.headline|length > 58 %}…{% endif %}
       </span>
       {% endfor %}
     {% elif category_trends %}
-      <span style="font-size:.62rem;color:var(--muted);flex-shrink:0;">🌊 Trends:</span>
+      <span style="font-size:.6rem;color:var(--muted);flex-shrink:0;">🌊 Trends:</span>
       {% for cat, t in category_trends.items() %}
-      <span class="trend-pill {{ 'up' if t.multiplier >= 1.0 else 'down' }}">{{ cat }} ×{{ "%.2f"|format(t.multiplier) }} ({{ t.turns_remaining }}d)</span>
+      <span class="trend-pill {{ 'up' if t.multiplier >= 1.0 else 'down' }}">
+        {{ cat }} ×{{ "%.2f"|format(t.multiplier) }} ({{ t.turns_remaining }}d)
+      </span>
       {% endfor %}
     {% else %}
-      <span style="font-size:.68rem;color:var(--muted);">No market events yet — end your first day to start trading!</span>
+      <span style="font-size:.67rem;color:var(--muted);">No market events yet — end your first day to start trading!</span>
     {% endif %}
   </div>
   <button class="btn-end" id="end-btn" onclick="endDay()">🌙 End Day {{ turn }}</button>
 </div>
 
-<!-- ═══ TURN SUMMARY MODAL ═══════════════════════════════════════════ -->
+<!-- ═══ MODALS ═══════════════════════════════════════════════════════════════ -->
+<!-- Turn Summary -->
 <div class="modal fade" id="sumModal" tabindex="-1" aria-hidden="true">
   <div class="modal-dialog modal-lg">
     <div class="modal-content">
-      <div class="modal-header"><h5 class="modal-title fw-bold">📋 Day <span id="sm-day"></span> Report</h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+      <div class="modal-header">
+        <h5 class="modal-title fw-bold">📋 Day <span id="sm-day"></span> Report</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
       <div class="modal-body" id="sum-body"></div>
       <div class="modal-footer">
         <button class="btn btn-primary" style="background:var(--cyan2);border:none;" onclick="location.reload()">
@@ -493,35 +1115,141 @@
   </div>
 </div>
 
-<!-- ═══ EVENT MODAL ═══════════════════════════════════════════════════ -->
+<!-- Event Modal -->
 <div class="modal fade" id="evModal" tabindex="-1" aria-hidden="true">
   <div class="modal-dialog">
     <div class="modal-content">
-      <div class="modal-header"><h5 class="modal-title fw-bold">📰 Breaking Market News!</h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+      <div class="modal-header">
+        <h5 class="modal-title fw-bold">📰 Breaking Market News!</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
       <div class="modal-body text-center" id="ev-body"></div>
-      <div class="modal-footer"><button class="btn btn-secondary" data-bs-dismiss="modal">Got it!</button></div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" data-bs-dismiss="modal">Got it!</button>
+      </div>
     </div>
   </div>
 </div>
 
-<!-- ═══ BUY MODAL ═════════════════════════════════════════════════════ -->
+<!-- Game Info Modal -->
+<div class="modal fade" id="infoModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content" style="background: linear-gradient(135deg, #0a1628 0%, #050d1a 100%);">
+      <div class="modal-header" style="border-bottom: 2px solid var(--cyan); padding-bottom: 16px;">
+        <h4 class="modal-title fw-bold" style="color: var(--cyan); display: flex; align-items: center; gap: 12px;">
+          🦈 <span>Welcome to MarketShark!</span>
+        </h4>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body" style="padding: 24px; font-size: .95rem; line-height: 1.8;">
+        
+        <div style="background: var(--card2); padding: 16px; border-radius: 10px; margin-bottom: 20px; border-left: 4px solid var(--cyan);">
+          <strong style="color: var(--cyan); font-size: 1.05rem;">🎯 Your Mission</strong>
+          <p style="margin: 10px 0 0 0; color: var(--text);">
+            Start with <strong style="color: var(--green);">$30</strong> and build a business empire! 
+            Buy products wholesale, sell them at retail prices, invest in stocks, and compete against rival sharks.
+          </p>
+        </div>
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-bottom: 20px;">
+          
+          <div style="background: var(--card); padding: 14px; border-radius: 8px; border: 1px solid var(--border);">
+            <div style="color: var(--cyan); font-weight: 700; margin-bottom: 8px; font-size: 1rem;">🛒 E-Commerce</div>
+            <div style="color: var(--muted); font-size: .87rem; line-height: 1.6;">
+              Buy products wholesale and resell at higher prices. Set marketing budgets to boost sales!
+            </div>
+          </div>
+
+          <div style="background: var(--card); padding: 14px; border-radius: 8px; border: 1px solid var(--border);">
+            <div style="color: var(--cyan); font-weight: 700; margin-bottom: 8px; font-size: 1rem;">📈 Stock Trading</div>
+            <div style="color: var(--muted); font-size: .87rem; line-height: 1.6;">
+              Invest in stocks for long-term gains. Check Analytics to spot trends and opportunities.
+            </div>
+          </div>
+
+          <div style="background: var(--card); padding: 14px; border-radius: 8px; border: 1px solid var(--border);">
+            <div style="color: var(--cyan); font-weight: 700; margin-bottom: 8px; font-size: 1rem;">⚡ Day Trading</div>
+            <div style="color: var(--muted); font-size: .87rem; line-height: 1.6;">
+              Make quick profits with intraday trades. Buy low, sell high within the same day!
+            </div>
+          </div>
+
+          <div style="background: var(--card); padding: 14px; border-radius: 8px; border: 1px solid var(--border);">
+            <div style="color: var(--cyan); font-weight: 700; margin-bottom: 8px; font-size: 1rem;">🏆 Beat Rivals</div>
+            <div style="color: var(--muted); font-size: .87rem; line-height: 1.6;">
+              Compete against AI sharks with different trading styles. Can you reach the top?
+            </div>
+          </div>
+
+        </div>
+
+        <div style="background: var(--card2); padding: 16px; border-radius: 10px; border-left: 4px solid var(--green);">
+          <strong style="color: var(--green); font-size: 1.05rem;">💡 Pro Tips</strong>
+          <ul style="margin: 10px 0 0 20px; color: var(--text); font-size: .9rem;">
+            <li>Higher markups = more profit, but slower sales</li>
+            <li>Watch for market events that boost category trends 🔥</li>
+            <li>Complete goals to earn bonus cash and XP</li>
+            <li>Diversify: don't put all your money in one area!</li>
+          </ul>
+        </div>
+
+      </div>
+      <div class="modal-footer" style="border-top: 1px solid var(--border); padding-top: 16px;">
+        <button class="btn btn-primary btn-lg" data-bs-dismiss="modal" 
+                style="background: linear-gradient(135deg, var(--cyan2) 0%, var(--cyan) 100%); 
+                       border: none; padding: 12px 32px; font-weight: 700; font-size: 1rem;">
+          🚀 Let's Go!
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Buy Modal -->
 <div class="modal fade" id="buyModal" tabindex="-1" aria-hidden="true">
   <div class="modal-dialog">
     <div class="modal-content">
-      <div class="modal-header"><h5 class="modal-title fw-bold">🛒 Buy Wholesale</h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+      <div class="modal-header">
+        <h5 class="modal-title fw-bold">🛒 Buy Wholesale</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
       <div class="modal-body">
         <div id="buy-info" style="margin-bottom:12px;"></div>
         <input type="hidden" id="buy-asin" />
         <label style="font-size:.78rem;color:var(--muted);">Quantity</label>
         <input type="number" id="buy-qty" value="1" min="1"
-          style="width:100%;background:var(--bg);border:1px solid var(--border);color:var(--text);border-radius:5px;padding:7px 10px;margin-top:5px;font-size:.88rem;" />
-        <div id="buy-cost" style="margin-top:8px;font-size:.78rem;color:var(--muted);"></div>
+          style="width:100%;background:var(--bg);border:1px solid var(--border);color:var(--text);
+                 border-radius:6px;padding:8px 10px;margin-top:5px;font-size:.88rem;" />
+        <div id="buy-cost" style="margin-top:9px;font-size:.78rem;color:var(--muted);"></div>
       </div>
       <div class="modal-footer">
         <button class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-        <button class="btn btn-primary" onclick="confirmBuy()" style="background:var(--cyan2);border:none;">Confirm Purchase</button>
+        <button class="btn btn-primary" onclick="confirmBuy()"
+                style="background:var(--cyan2);border:none;">Confirm Purchase</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- Unboxing Modal -->
+<div class="modal fade" id="unboxModal" tabindex="-1" data-bs-backdrop="static">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content bg-dark text-light border-warning">
+      <div class="modal-header border-warning">
+        <h5 class="modal-title"><i class="bi bi-box-seam-fill text-warning"></i> 📦 Unboxing Results</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <div id="unboxPalletName" class="text-center mb-3 fw-bold text-warning fs-5"></div>
+        <div id="unboxCards" class="row g-3 justify-content-center"></div>
+        <div id="unboxSummary" class="text-center mt-3 d-none">
+          <hr class="border-warning">
+          <p class="text-success fw-bold fs-5"><i class="bi bi-check-circle-fill"></i> Items added to your inventory!</p>
+        </div>
+      </div>
+      <div class="modal-footer border-warning">
+        <button type="button" class="btn btn-outline-light" data-bs-dismiss="modal">Close</button>
       </div>
     </div>
   </div>
@@ -530,28 +1258,92 @@
 <div class="toast-wrap" id="tw"></div>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
 <script>
-// ── State ────────────────────────────────────────────────────────────────────
-let _buyProduct  = null;
-let _searchTimer = null;
-const nwHistory  = {{ net_worth_history | tojson }};
-const pendingSum = {{ pending_summary | tojson }};
-const pendingEv  = {{ pending_event | tojson }};
+// ── State ──────────────────────────────────────────────────────────────────
+let _buyProduct   = null;
+let _searchTimer  = null;
+let _chartsDrawn  = {};
+const nwHistory      = {{ net_worth_history | tojson }};
+const pendingSum     = {{ pending_summary   | tojson }};
+const pendingEv      = {{ pending_event     | tojson }};
+const categoryTrends = {{ category_trends   | tojson }};
+const activeEvents   = {{ active_events     | tojson }};
 
-// ── Tabs ─────────────────────────────────────────────────────────────────────
-function showTab(name) {
-  ['catalog','inventory','analytics','goals'].forEach(t => {
-    const el = document.getElementById('tab-' + t);
-    if (el) el.style.display = t === name ? '' : 'none';
-  });
-  document.querySelectorAll('.tab').forEach(btn => {
-    btn.classList.toggle('active', btn.textContent.trim().toLowerCase().startsWith(
-      name === 'analytics' ? '📊' : name === 'goals' ? '🎯' : name === 'inventory' ? '🗃' : '📦'
-    ));
-  });
+// ── Category color + emoji maps ────────────────────────────────────────────
+const CAT_COLORS = {
+  'Electronics':                '#00d4ff',
+  'Computers':                  '#0ea5e9',
+  'Video Games':                '#8b5cf6',
+  'Toys & Games':               '#a78bfa',
+  'Sports & Outdoors':          '#22c55e',
+  'Clothing':                   '#f97316',
+  'Health & Personal Care':     '#ec4899',
+  'Home & Kitchen':             '#f59e0b',
+  'Books':                      '#d97706',
+  'Music':                      '#7c3aed',
+  'Beauty':                     '#f472b6',
+  'Automotive':                 '#ef4444',
+  'Automotive Replacement Parts':'#ef4444',
+  'Lights, Bulbs & Indicators': '#facc15',
+  'Food & Grocery':             '#10b981',
+  'Office Products':            '#64748b',
+  'Baby Stationery':            '#14b8a6',
+  'Baby Gifts':                 '#14b8a6',
+};
+const CAT_EMOJIS = {
+  'Electronics':'⚡','Computers':'💻','Video Games':'🎮','Toys & Games':'🎲',
+  'Sports & Outdoors':'🏃','Clothing':'👕','Health & Personal Care':'💊',
+  'Home & Kitchen':'🏠','Books':'📚','Music':'🎵','Beauty':'💄',
+  'Automotive':'🚗','Automotive Replacement Parts':'🔧',
+  'Lights, Bulbs & Indicators':'💡','Food & Grocery':'🛒',
+  'Office Products':'📁','Baby Stationery':'👶','Baby Gifts':'🎁',
+};
+function getCatColor(cat) {
+  if (CAT_COLORS[cat]) return CAT_COLORS[cat];
+  for (const [k, v] of Object.entries(CAT_COLORS)) {
+    if (cat.includes(k) || k.includes(cat)) return v;
+  }
+  return '#475569';
+}
+function getCatEmoji(cat) {
+  if (CAT_EMOJIS[cat]) return CAT_EMOJIS[cat];
+  for (const [k, v] of Object.entries(CAT_EMOJIS)) {
+    if (cat.includes(k) || k.includes(cat)) return v;
+  }
+  return '📦';
 }
 
-// ── Toast ─────────────────────────────────────────────────────────────────────
-function toast(msg, type='inf') {
+// ── Compound demand multiplier for a category (trends + events) ────────────
+function getCatMult(cat) {
+  let m = 1.0;
+  const cl = cat.toLowerCase();
+  if (categoryTrends[cat]) m *= categoryTrends[cat].multiplier;
+  for (const ev of activeEvents) {
+    for (const [ec, em] of Object.entries(ev.category_effects || {})) {
+      if (ec.toLowerCase().includes(cl) || cl.includes(ec.toLowerCase())) m *= em;
+    }
+  }
+  return m;
+}
+
+// ── Tabs ───────────────────────────────────────────────────────────────────
+function showTab(name) {
+  ['catalog','pallets','inventory','stocks','goals','analytics','rivals','daytrading'].forEach(t => {
+    const el = document.getElementById('tab-' + t);
+    if (el) el.style.display = (t === name) ? '' : 'none';
+  });
+  document.querySelectorAll('.tab').forEach(b =>
+    b.classList.toggle('active', b.dataset.tab === name)
+  );
+  // Draw charts lazily when tab becomes visible
+  if ((name === 'stocks' || name === 'analytics') && !_chartsDrawn[name]) {
+    _chartsDrawn[name] = true;
+    const id = name === 'stocks' ? 'nwChart' : 'nwChart2';
+    setTimeout(() => drawChart(id), 40);
+  }
+}
+
+// ── Toast ──────────────────────────────────────────────────────────────────
+function toast(msg, type = 'inf') {
   const d = document.createElement('div');
   d.className = `toast ${type}`;
   d.textContent = msg;
@@ -559,8 +1351,16 @@ function toast(msg, type='inf') {
   setTimeout(() => d.remove(), 3800);
 }
 
-// ── Catalog ───────────────────────────────────────────────────────────────────
-function debounce() { clearTimeout(_searchTimer); _searchTimer = setTimeout(() => loadCatalog(1), 350); }
+// ── Catalog ────────────────────────────────────────────────────────────────
+function debounce() {
+  clearTimeout(_searchTimer);
+  _searchTimer = setTimeout(() => loadCatalog(1), 350);
+}
+
+function renderStars(n) {
+  const full = Math.floor(n), half = (n - full) >= 0.5 ? 1 : 0;
+  return '★'.repeat(full) + (half ? '½' : '') + '☆'.repeat(5 - full - half);
+}
 
 async function loadCatalog(page = 1) {
   const cat  = document.getElementById('cat-filter').value;
@@ -578,50 +1378,70 @@ async function loadCatalog(page = 1) {
     return;
   }
 
-  grid.innerHTML = data.products.map(p => `
-    <div class="prod-card">
-      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:4px;margin-bottom:2px;">
-        ${p.isBestSeller ? '<span class="badge-bs">BEST SELLER</span>' : '<span></span>'}
-        ${p.opportunity_score !== undefined ? `<span class="badge-sc">⚡${p.opportunity_score}</span>` : ''}
-      </div>
-      <div class="prod-title">${p.title}</div>
-      <div class="prod-meta">${p.category}</div>
-      <div class="prod-meta" style="margin-top:3px;">⭐${p.stars} · ${p.reviews.toLocaleString()} reviews · 🔥${p.boughtInLastMonth}/mo</div>
-      <div class="prod-prices">
-        <span class="prod-retail">$${p.retail_price.toFixed(2)}</span>
-        <span class="prod-ws">Wholesale: $${p.wholesale_cost.toFixed(2)}</span>
-      </div>
-      <button class="btn-buy" onclick='openBuy(${JSON.stringify(p)})'>+ Buy Wholesale</button>
-    </div>
-  `).join('');
+  grid.innerHTML = data.products.map(p => {
+    const clr  = getCatColor(p.category);
+    const emj  = getCatEmoji(p.category);
+    const mult = getCatMult(p.category);
+    const pct  = Math.round((mult - 1) * 100);
+
+    // Badges
+    let badges = '';
+    if (p.isBestSeller) badges += '<span class="badge-bs">BEST SELLER</span>';
+    if (mult >  1.02) badges += `<span class="badge-trend-up">🔥 +${pct}%</span>`;
+    if (mult <  0.98) badges += `<span class="badge-trend-dn">📉 ${pct}%</span>`;
+    if (p.opportunity_score !== undefined)
+      badges += `<span class="badge-opp">⚡${p.opportunity_score}</span>`;
+
+    // Reviews compact
+    const revStr = p.reviews >= 1000
+      ? (p.reviews / 1000).toFixed(1) + 'k'
+      : p.reviews.toLocaleString();
+
+    return `
+      <div class="prod-card" style="--cat-clr:${clr};">
+        <div class="prod-cat">${emj} ${p.category}</div>
+        <div class="prod-badges">${badges || '<span></span>'}</div>
+        <div class="prod-title">${p.title}</div>
+        <div class="prod-rating">
+          <span class="prod-stars">${renderStars(p.stars)}</span>
+          <span>${p.stars.toFixed(1)}</span>
+          <span style="color:var(--border);">|</span>
+          <span>${revStr} reviews</span>
+        </div>
+        <div class="prod-price-row">
+          <span class="prod-retail">$${p.retail_price.toFixed(2)}</span>
+          <span class="prod-ws">Cost $${p.wholesale_cost.toFixed(2)}</span>
+        </div>
+        <button class="btn-buy" onclick='openBuy(${JSON.stringify(p)})'>+ Buy Wholesale</button>
+      </div>`;
+  }).join('');
 
   // Pagination
   const pg = document.getElementById('pager');
   if (data.pages <= 1) { pg.innerHTML = ''; return; }
   let h = `<button class="pg" onclick="loadCatalog(${page-1})" ${page===1?'disabled':''}>‹</button>`;
-  const s = Math.max(1,page-2), e = Math.min(data.pages,page+2);
-  if (s>1) h += `<button class="pg" onclick="loadCatalog(1)">1</button>${s>2?'<span style="color:var(--muted)">…</span>':''}`;
-  for(let p=s;p<=e;p++) h += `<button class="pg ${p===page?'on':''}" onclick="loadCatalog(${p})">${p}</button>`;
-  if(e<data.pages) h += `${e<data.pages-1?'<span style="color:var(--muted)">…</span>':''}<button class="pg" onclick="loadCatalog(${data.pages})">${data.pages}</button>`;
+  const s = Math.max(1, page - 2), e = Math.min(data.pages, page + 2);
+  if (s > 1) h += `<button class="pg" onclick="loadCatalog(1)">1</button>${s>2?'<span style="color:var(--muted);padding:0 2px">…</span>':''}`;
+  for (let i = s; i <= e; i++) h += `<button class="pg ${i===page?'on':''}" onclick="loadCatalog(${i})">${i}</button>`;
+  if (e < data.pages) h += `${e<data.pages-1?'<span style="color:var(--muted);padding:0 2px">…</span>':''}<button class="pg" onclick="loadCatalog(${data.pages})">${data.pages}</button>`;
   h += `<button class="pg" onclick="loadCatalog(${page+1})" ${page===data.pages?'disabled':''}>›</button>`;
   pg.innerHTML = h;
 }
 
-// ── Buy modal ─────────────────────────────────────────────────────────────────
+// ── Buy Modal ──────────────────────────────────────────────────────────────
 function openBuy(p) {
   _buyProduct = p;
   document.getElementById('buy-asin').value = p.asin;
   document.getElementById('buy-qty').value  = 1;
   const margin = (((p.retail_price - p.wholesale_cost) / p.wholesale_cost) * 100).toFixed(0);
   document.getElementById('buy-info').innerHTML = `
-    <div style="font-weight:700;margin-bottom:4px;">${p.title}</div>
-    <div style="font-size:.72rem;color:var(--muted);">${p.category} · ⭐${p.stars} · ${p.reviews.toLocaleString()} reviews · 🔥${p.boughtInLastMonth}/mo</div>
-    <div style="margin-top:8px;display:flex;gap:14px;font-size:.8rem;">
-      <div><span style="color:var(--muted);font-size:.65rem;">RETAIL</span><br><strong style="color:var(--cyan);">$${p.retail_price.toFixed(2)}</strong></div>
-      <div><span style="color:var(--muted);font-size:.65rem;">YOUR COST</span><br><strong>$${p.wholesale_cost.toFixed(2)}</strong></div>
-      <div><span style="color:var(--muted);font-size:.65rem;">MARGIN</span><br><strong style="color:var(--green);">${margin}%</strong></div>
-    </div>
-  `;
+    <div style="font-weight:700;margin-bottom:5px;">${p.title}</div>
+    <div style="font-size:.72rem;color:var(--muted);">${p.category} · ⭐${p.stars} · ${p.reviews.toLocaleString()} reviews</div>
+    <div style="margin-top:10px;display:flex;gap:16px;font-size:.8rem;">
+      <div><div style="color:var(--muted);font-size:.62rem;margin-bottom:2px;">RETAIL PRICE</div><strong style="color:var(--cyan);">$${p.retail_price.toFixed(2)}</strong></div>
+      <div><div style="color:var(--muted);font-size:.62rem;margin-bottom:2px;">YOUR COST</div><strong>$${p.wholesale_cost.toFixed(2)}</strong></div>
+      <div><div style="color:var(--muted);font-size:.62rem;margin-bottom:2px;">MARGIN</div><strong style="color:var(--green);">${margin}%</strong></div>
+    </div>`;
   updateCost();
   new bootstrap.Modal(document.getElementById('buyModal')).show();
 }
@@ -629,50 +1449,124 @@ document.addEventListener('input', e => { if (e.target.id === 'buy-qty') updateC
 function updateCost() {
   if (!_buyProduct) return;
   const q = parseInt(document.getElementById('buy-qty').value) || 0;
-  document.getElementById('buy-cost').innerHTML = `Total: <strong>$${(q * _buyProduct.wholesale_cost).toFixed(2)}</strong>`;
+  document.getElementById('buy-cost').innerHTML =
+    `Total cost: <strong>$${(q * _buyProduct.wholesale_cost).toFixed(2)}</strong>`;
 }
 async function confirmBuy() {
   const asin = document.getElementById('buy-asin').value;
   const qty  = parseInt(document.getElementById('buy-qty').value);
   if (!qty || qty < 1) { toast('Enter a valid quantity.', 'err'); return; }
-  const r    = await fetch('/buy_inventory', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({asin, qty}) });
+  const r    = await fetch('/buy_inventory', {
+    method: 'POST', headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({asin, qty})
+  });
   const data = await r.json();
   bootstrap.Modal.getInstance(document.getElementById('buyModal')).hide();
   if (data.success) {
     toast(`Bought ×${qty}! Cash: $${data.cash.toFixed(2)}`, 'ok');
     document.getElementById('hud-cash').textContent = '$' + data.cash.toFixed(2);
-    if (data.new_goals?.length) data.new_goals.forEach(g => toast(`🎯 Goal Unlocked: ${g}`, 'goal'));
+    if (data.new_goals?.length) data.new_goals.forEach(g => toast(`🎯 Goal: ${g}`, 'goal'));
     setTimeout(() => location.reload(), 1200);
   } else {
     toast(data.error, 'err');
   }
 }
 
-// ── Stock expand/collapse ─────────────────────────────────────────────────────
+
+// ── Mystery Pallet Unboxing ────────────────────────────────────────────────
+async function buyPallet(palletKey) {
+  const r = await fetch('/buy_pallet', {
+    method: 'POST', headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({pallet_id: palletKey})
+  });
+  const data = await r.json();
+  if (!data.success) { toast(data.error, 'err'); return; }
+
+  // Update HUD cash
+  document.getElementById('hud-cash').textContent = '$' + data.cash.toFixed(2);
+
+  // Setup modal
+  const modal = new bootstrap.Modal(document.getElementById('unboxModal'));
+  document.getElementById('unboxPalletName').textContent = data.pallet_name;
+  document.getElementById('unboxCards').innerHTML = '';
+  document.getElementById('unboxSummary').classList.add('d-none');
+  modal.show();
+
+  // Animate card reveals sequentially
+  const items = data.items;
+  for (let i = 0; i < items.length; i++) {
+    await new Promise(resolve => setTimeout(resolve, 600));
+    const item = items[i];
+    const isUltra = item.is_ultra_rare || false;
+    const col = document.createElement('div');
+    col.className = 'col-6 col-md-4';
+    col.style.opacity = '0';
+    col.style.transform = 'scale(0.5) rotateY(90deg)';
+    col.style.transition = 'all 0.5s ease';
+    col.innerHTML = `
+      <div class="card h-100 ${isUltra ? 'border-warning shadow-lg' : 'border-info'} bg-dark text-light">
+        ${isUltra ? '<div class="card-header bg-warning text-dark fw-bold text-center py-1"><i class="bi bi-star-fill"></i> ULTRA RARE!</div>' : ''}
+        <div class="card-body text-center p-2">
+          <div class="fw-bold small mb-1" style="line-height:1.2">${item.title.substring(0,40)}${item.title.length>40?'...':''}</div>
+          <div class="text-info small">Category: ${item.category}</div>
+          <div class="mt-2">
+            <span class="badge bg-secondary">Cost: $${item.wholesale_cost.toFixed(2)}</span>
+            <span class="badge bg-success">Retail: ~$${item.retail_price.toFixed(2)}</span>
+          </div>
+          <div class="text-warning small mt-1">Margin: ${((item.retail_price - item.wholesale_cost) / Math.max(item.retail_price, 0.01) * 100).toFixed(0)}%</div>
+        </div>
+      </div>
+    `;
+    document.getElementById('unboxCards').appendChild(col);
+    // Trigger animation
+    requestAnimationFrame(() => {
+      col.style.opacity = '1';
+      col.style.transform = 'scale(1) rotateY(0deg)';
+    });
+  }
+
+  // Show summary after all cards revealed
+  await new Promise(resolve => setTimeout(resolve, 800));
+  document.getElementById('unboxSummary').classList.remove('d-none');
+  toast(`📦 Unboxed ${items.length} items from ${data.pallet_name}!`, 'ok');
+
+  // Reload after closing modal to refresh inventory
+  document.getElementById('unboxModal').addEventListener('hidden.bs.modal', function handler() {
+    document.getElementById('unboxModal').removeEventListener('hidden.bs.modal', handler);
+    location.reload();
+  });
+}
+
+// ── Stock expand/collapse ──────────────────────────────────────────────────
 function toggleStock(ticker) {
   const card  = document.getElementById('sc-' + ticker);
   const trade = document.getElementById('trade-' + ticker);
   const open  = trade.classList.contains('show');
-  // Close all others
   document.querySelectorAll('.sc-trade').forEach(t => t.classList.remove('show'));
   document.querySelectorAll('.sc').forEach(c => c.classList.remove('expanded'));
   if (!open) { trade.classList.add('show'); card.classList.add('expanded'); }
 }
 
-// ── Save listing ──────────────────────────────────────────────────────────────
+// ── Save listing ───────────────────────────────────────────────────────────
 async function saveListing(asin) {
   const retail = parseFloat(document.getElementById('r-'+asin).value);
   const mktg   = parseFloat(document.getElementById('m-'+asin).value);
-  const r      = await fetch('/update_listing', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({asin, retail_price: retail, marketing_budget: mktg}) });
-  const data   = await r.json();
+  const r      = await fetch('/update_listing', {
+    method: 'POST', headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({asin, retail_price: retail, marketing_budget: mktg})
+  });
+  const data = await r.json();
   toast(data.success ? 'Listing saved!' : data.error, data.success ? 'ok' : 'err');
 }
 
-// ── Stock trading ─────────────────────────────────────────────────────────────
+// ── Stock trading ──────────────────────────────────────────────────────────
 async function buyStock(ticker) {
   const dollars = parseFloat(document.getElementById('b-'+ticker).value);
   if (!dollars || dollars <= 0) { toast('Enter an amount to invest.', 'err'); return; }
-  const r    = await fetch('/buy_stock', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ticker, dollars}) });
+  const r    = await fetch('/buy_stock', {
+    method: 'POST', headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({ticker, dollars})
+  });
   const data = await r.json();
   if (data.success) {
     toast(`Bought $${dollars.toFixed(2)} of ${ticker}!`, 'ok');
@@ -684,7 +1578,10 @@ async function buyStock(ticker) {
 async function sellStock(ticker) {
   const shares = parseFloat(document.getElementById('s-'+ticker).value);
   if (!shares || shares <= 0) { toast('Enter shares to sell.', 'err'); return; }
-  const r    = await fetch('/sell_stock', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ticker, shares}) });
+  const r    = await fetch('/sell_stock', {
+    method: 'POST', headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({ticker, shares})
+  });
   const data = await r.json();
   if (data.success) {
     const pnl = data.profit >= 0 ? `+$${data.profit.toFixed(2)}` : `-$${Math.abs(data.profit).toFixed(2)}`;
@@ -694,51 +1591,60 @@ async function sellStock(ticker) {
   } else { toast(data.error, 'err'); }
 }
 
-// ── End Day ───────────────────────────────────────────────────────────────────
+// ── End Day ────────────────────────────────────────────────────────────────
 async function endDay() {
   const btn = document.getElementById('end-btn');
-  btn.disabled = true; btn.textContent = '⏳ Simulating sales…';
-  const r    = await fetch('/end_turn', { method:'POST' });
+  btn.disabled = true; btn.textContent = '⏳ Simulating…';
+  const r    = await fetch('/end_turn', { method: 'POST' });
   const data = await r.json();
   if (data.success) { location.href = data.redirect; }
-  else { btn.disabled = false; btn.textContent = '🌙 End Day'; toast('Error — please try again.', 'err'); }
+  else {
+    btn.disabled = false; btn.textContent = '🌙 End Day';
+    toast('Error — please try again.', 'err');
+  }
 }
 
-// ── Turn Summary Modal ────────────────────────────────────────────────────────
+// ── Turn Summary Modal ─────────────────────────────────────────────────────
 function showSummary(s) {
   document.getElementById('sm-day').textContent  = s.turn;
   document.getElementById('sm-next').textContent = s.turn + 1;
-
   const pc = s.ecom_profit >= 0 ? 'var(--green)' : 'var(--red)';
   const ps = s.ecom_profit >= 0 ? '+' : '';
 
   let soldHtml = '';
   if (s.items_sold.length) {
-    soldHtml = `<div style="margin-bottom:10px;"><div class="sec" style="margin-bottom:5px;">Items Sold</div>
+    soldHtml = `<div style="margin-bottom:10px;">
+      <div class="sec" style="margin-bottom:5px;">Items Sold</div>
       ${s.items_sold.map(i => `<div class="sold-item">
         <span>${i.title.substring(0,45)}${i.title.length>45?'…':''} ${i.trend_active?'🔥':''}</span>
         <span style="float:right;color:var(--cyan);">×${i.units_sold} · $${i.revenue.toFixed(2)}</span>
       </div>`).join('')}</div>`;
   } else {
-    soldHtml = `<div style="color:var(--muted);font-size:.8rem;margin-bottom:10px;">
-      No sales today. Try:<br>• Lower your retail price (aim for 50–100% markup)<br>
-      • Increase marketing budget (more = more impulse buys)<br>• Look for high-review, high-rating products</div>`;
+    soldHtml = `<div style="color:var(--muted);font-size:.8rem;margin-bottom:10px;line-height:1.7;">
+      No sales today. Tips:<br>
+      • Aim for 50–100% markup over wholesale cost<br>
+      • Higher marketing budget = more impulse buyers<br>
+      • High-review, high-rating products sell faster</div>`;
   }
 
   let goalsHtml = '';
   if (s.new_goals?.length) {
-    goalsHtml = `<div style="margin-top:12px;"><div class="sec" style="margin-bottom:6px;">🎯 Goals Completed!</div>
+    goalsHtml = `<div style="margin-top:12px;">
+      <div class="sec" style="margin-bottom:6px;">🎯 Goals Completed!</div>
       ${s.new_goals.map(g => `<div class="goal-won">
         <strong>${g.title}</strong> — ${g.desc}<br>
-        <span style="font-size:.7rem;">Reward: +$${g.reward_cash.toFixed(2)} cash ${g.reward_xp?`· +${g.reward_xp} XP`:''}</span>
+        <span style="font-size:.7rem;">Reward: +$${g.reward_cash.toFixed(2)} cash${g.reward_xp?` · +${g.reward_xp} XP`:''}</span>
       </div>`).join('')}</div>`;
   }
 
   let levelHtml = '';
   if (s.leveled_up) {
-    levelHtml = `<div style="text-align:center;padding:12px;background:#1a1f30;border-radius:8px;border:1px solid var(--purple);margin-top:10px;">
-      <div style="font-size:1.4rem;">${s.new_level.emoji}</div>
-      <div style="font-weight:700;color:var(--purple);font-size:1rem;">LEVEL UP! You're now a ${s.new_level.name}!</div>
+    levelHtml = `<div style="text-align:center;padding:14px;background:#1a1f30;border-radius:8px;
+                             border:1px solid var(--purple);margin-top:12px;">
+      <div style="font-size:1.5rem;">${s.new_level.emoji}</div>
+      <div style="font-weight:800;color:var(--purple);font-size:1rem;margin-top:4px;">
+        LEVEL UP! You're now a ${s.new_level.name}!
+      </div>
       <div style="font-size:.72rem;color:var(--muted);margin-top:4px;">${s.new_level.unlocks.join(' · ')}</div>
     </div>`;
   }
@@ -753,34 +1659,48 @@ function showSummary(s) {
     <div class="sum-row"><span class="lbl">Net Worth</span><span class="val tc">$${s.net_worth.toFixed(2)}</span></div>
     ${s.bonus_cash > 0 ? `<div class="sum-row"><span class="lbl">🎯 Goal Rewards</span><span class="val ty">+$${s.bonus_cash.toFixed(2)}</span></div>` : ''}
     ${goalsHtml}${levelHtml}`;
-
   new bootstrap.Modal(document.getElementById('sumModal')).show();
 }
 
 function showEvent(ev) {
-  const cats = Array.isArray(ev.categories) ? ev.categories.join(', ') : ev.categories;
-  const hints = ev.stock_hints?.length ? `<div style="margin-top:10px;font-size:.75rem;color:var(--muted);">📈 Watch: <strong style="color:var(--text);">${ev.stock_hints.join(', ')}</strong></div>` : '';
+  const cats  = Array.isArray(ev.categories) ? ev.categories.join(', ') : ev.categories;
+  const hints = ev.stock_hints?.length
+    ? `<div style="margin-top:10px;font-size:.75rem;color:var(--muted);">📈 Watch: <strong style="color:var(--text);">${ev.stock_hints.join(', ')}</strong></div>`
+    : '';
   document.getElementById('ev-body').innerHTML = `
-    <div style="font-size:1.5rem;margin-bottom:10px;">${ev.is_mega ? '⚡' : ev.positive ? '🚀' : '⚠️'}</div>
+    <div style="font-size:1.6rem;margin-bottom:10px;">${ev.is_mega ? '⚡' : ev.positive ? '🚀' : '⚠️'}</div>
     <div style="font-size:.95rem;font-weight:700;color:${ev.positive?'var(--green)':'var(--red)'};margin-bottom:10px;">${ev.headline}</div>
-    <div style="font-size:.78rem;color:var(--muted);">Affects <strong style="color:var(--text);">${cats}</strong> for <strong style="color:var(--text);">${ev.turns} day${ev.turns>1?'s':''}</strong>.</div>
-    ${hints}`;
+    <div style="font-size:.78rem;color:var(--muted);">
+      Affects <strong style="color:var(--text);">${cats}</strong>
+      for <strong style="color:var(--text);">${ev.turns} day${ev.turns>1?'s':''}</strong>.
+    </div>${hints}`;
   new bootstrap.Modal(document.getElementById('evModal')).show();
 }
 
-// ── Net worth chart ───────────────────────────────────────────────────────────
-function drawChart() {
-  const el = document.getElementById('nwChart');
+// ── Show info/help modal ───────────────────────────────────────────────────
+function showInfoModal() {
+  new bootstrap.Modal(document.getElementById('infoModal')).show();
+}
+
+// ── Net worth chart ────────────────────────────────────────────────────────
+function drawChart(id) {
+  const el = document.getElementById(id);
   if (!el || nwHistory.length < 2) return;
-  new Chart(el.getContext('2d'), {
+  if (el._chart) el._chart.destroy();
+  el._chart = new Chart(el.getContext('2d'), {
     type: 'line',
     data: {
       labels: nwHistory.map((_, i) => `D${i}`),
-      datasets: [{ data: nwHistory, borderColor: '#00d4ff', backgroundColor: 'rgba(0,212,255,0.07)',
-                   fill: true, tension: 0.3, pointRadius: 2, borderWidth: 2 }]
+      datasets: [{
+        data: nwHistory,
+        borderColor: '#00d4ff',
+        backgroundColor: 'rgba(0,212,255,0.07)',
+        fill: true, tension: 0.35, pointRadius: 2, borderWidth: 2,
+      }]
     },
     options: {
-      responsive: true, plugins: { legend: { display: false } },
+      responsive: true,
+      plugins: { legend: { display: false } },
       scales: {
         x: { ticks: { color: '#64748b', font:{size:9} }, grid: { color: '#1a2f4a' } },
         y: { ticks: { color: '#64748b', font:{size:9}, callback: v => '$'+v.toLocaleString() }, grid: { color: '#1a2f4a' } }
@@ -789,20 +1709,174 @@ function drawChart() {
   });
 }
 
-// ── Init ──────────────────────────────────────────────────────────────────────
+
+// ── Day Trading ────────────────────────────────────────────────────────────
+let dayTradingActive = false;
+let dayTradingInterval = null;
+
+async function initDayTrading() {
+  const r = await fetch('/daytrading/init', { method: 'POST' });
+  const data = await r.json();
+  if (data.success) {
+    dayTradingActive = true;
+    toast('Day trading session started! Trade within 30 ticks.', 'suc');
+    document.getElementById('dt-start-btn').style.display = 'none';
+    document.getElementById('dt-status').style.display = '';
+    updateDayTradingUI(data);
+    // Auto-advance ticks every 3 seconds
+    dayTradingInterval = setInterval(advanceTick, 3000);
+  } else {
+    toast(data.message || 'Failed to start day trading', 'err');
+  }
+}
+
+async function advanceTick() {
+  const r = await fetch('/daytrading/tick', { method: 'POST' });
+  const data = await r.json();
+  if (data.success) {
+    updateDayTradingUI(data);
+    if (data.session_ended) {
+      clearInterval(dayTradingInterval);
+      dayTradingActive = false;
+      toast(`Day trading ended! P&L: $${data.final_pnl.toFixed(2)}`, data.final_pnl >= 0 ? 'suc' : 'err');
+      setTimeout(() => location.reload(), 2000);
+    }
+  }
+}
+
+async function dayTradeBuy(symbol) {
+  const qty = parseInt(document.getElementById('dt-qty-' + symbol).value) || 1;
+  const r = await fetch('/daytrading/buy', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ symbol, quantity: qty })
+  });
+  const data = await r.json();
+  if (data.success) {
+    toast(`Bought ${qty} ${symbol} @ $${data.price.toFixed(2)}`, 'suc');
+    updateDayTradingUI(data);
+  } else {
+    toast(data.message || 'Buy failed', 'err');
+  }
+}
+
+async function dayTradeSell(symbol) {
+  const qty = parseInt(document.getElementById('dt-sell-qty-' + symbol).value) || 1;
+  const r = await fetch('/daytrading/sell', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ symbol, quantity: qty })
+  });
+  const data = await r.json();
+  if (data.success) {
+    toast(`Sold ${qty} ${symbol} @ $${data.price.toFixed(2)}`, 'suc');
+    updateDayTradingUI(data);
+  } else {
+    toast(data.message || 'Sell failed', 'err');
+  }
+}
+
+function updateDayTradingUI(data) {
+  // Update cash
+  if (data.cash !== undefined) {
+    document.getElementById('cash').textContent = '$' + data.cash.toFixed(2);
+  }
+  
+  // Update tick counter
+  if (data.current_tick !== undefined) {
+    document.getElementById('dt-tick').textContent = data.current_tick;
+    document.getElementById('dt-ticks-left').textContent = 30 - data.current_tick;
+  }
+  
+  // Update prices ticker with buy controls
+  if (data.prices) {
+    const ticker = document.getElementById('dt-ticker');
+    ticker.innerHTML = Object.entries(data.prices).map(([sym, price]) => {
+      const change = data.price_changes && data.price_changes[sym] ? data.price_changes[sym] : 0;
+      const arrow = change > 0 ? '▲' : change < 0 ? '▼' : '▬';
+      const clr = change > 0 ? '#22c55e' : change < 0 ? '#ef4444' : '#64748b';
+      return `
+        <div style="display:inline-flex;align-items:center;gap:8px;padding:8px 12px;background:var(--card);border:1px solid var(--border);border-radius:6px;">
+          <div style="min-width:80px;">
+            <div style="color:${clr};font-weight:700;">${sym} ${arrow}</div>
+            <div style="font-size:0.85em;color:var(--text);">$${price.toFixed(2)}</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:4px;">
+            <input type="number" id="dt-qty-${sym}" value="1" min="1" max="100" 
+                   style="width:50px;padding:4px;background:var(--bg);border:1px solid var(--border);border-radius:4px;color:var(--text);font-size:0.85em;">
+            <button onclick="dayTradeBuy('${sym}')" class="btn-sm" style="padding:4px 10px;font-size:0.85em;background:var(--cyan);border:none;color:#fff;border-radius:4px;cursor:pointer;white-space:nowrap;">
+              Buy
+            </button>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+  
+  // Update positions
+  if (data.positions) {
+    const posPanel = document.getElementById('dt-positions');
+    if (Object.keys(data.positions).length === 0) {
+      posPanel.innerHTML = '<div class="empty-state">No open positions</div>';
+    } else {
+      posPanel.innerHTML = Object.entries(data.positions).map(([sym, pos]) => {
+        const curPrice = data.prices[sym];
+        const pnl = (curPrice - pos.avg_price) * pos.quantity;
+        const pnlPct = ((curPrice / pos.avg_price - 1) * 100).toFixed(1);
+        const pnlClr = pnl >= 0 ? '#22c55e' : '#ef4444';
+        return `
+          <div class="dt-position">
+            <div><strong>${sym}</strong> × ${pos.quantity}</div>
+            <div>Avg: $${pos.avg_price.toFixed(2)} | Now: $${curPrice.toFixed(2)}</div>
+            <div style="color:${pnlClr}">P&L: $${pnl.toFixed(2)} (${pnlPct}%)</div>
+            <div>
+              <input type="number" id="dt-sell-qty-${sym}" value="1" min="1" max="${pos.quantity}" style="width:60px">
+              <button onclick="dayTradeSell('${sym}')" class="btn-sm">Sell</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+    const posCount = Object.keys(data.positions).length;
+    document.getElementById('daytrade-positions').textContent = posCount;
+    document.getElementById('dt-open-pos').textContent = posCount;
+  }
+  
+  // Update stats
+  if (data.stats) {
+    document.getElementById('dt-trades').textContent = data.stats.total_trades;
+    document.getElementById('dt-pnl').textContent = '$' + data.stats.realized_pnl.toFixed(2);
+    document.getElementById('dt-pnl').style.color = data.stats.realized_pnl >= 0 ? '#22c55e' : '#ef4444';
+  }
+  
+  // Update trade history
+  if (data.history) {
+    const histPanel = document.getElementById('dt-history');
+    if (data.history.length === 0) {
+      histPanel.innerHTML = '<div class="empty-state">No trades yet</div>';
+    } else {
+      histPanel.innerHTML = data.history.slice(-10).reverse().map(t => {
+        const clr = t.action === 'BUY' ? '#0ea5e9' : '#f97316';
+        return `<div style="color:${clr};font-size:0.9em;padding:4px 0;border-bottom:1px solid #1a2f4a">
+          Tick ${t.tick}: ${t.action} ${t.quantity} ${t.symbol} @ $${t.price.toFixed(2)}
+        </div>`;
+      }).join('');
+    }
+  }
+}
+// ── Init ───────────────────────────────────────────────────────────────────
 document.addEventListener('DOMContentLoaded', () => {
   loadCatalog(1);
-  drawChart();
-  // Fix active tab buttons by text content
-  document.querySelectorAll('.tab').forEach(btn => {
-    btn.addEventListener('click', function() {
-      document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
-      this.classList.add('active');
-    });
-  });
 
-  if (pendingEv) {
-    const evM = new bootstrap.Modal(document.getElementById('evModal'));
+  // Show info modal on first load (Turn 1, no pending events)
+  const currentTurn = {{ turn }};
+  const firstLoad = !localStorage.getItem('marketshark_visited');
+  
+  if (currentTurn === 1 && firstLoad && !pendingEv && !pendingSum) {
+    localStorage.setItem('marketshark_visited', 'true');
+    const infoModal = new bootstrap.Modal(document.getElementById('infoModal'));
+    infoModal.show();
+  } else if (pendingEv) {
     document.getElementById('evModal').addEventListener('hidden.bs.modal', () => {
       if (pendingSum) showSummary(pendingSum);
     }, { once: true });

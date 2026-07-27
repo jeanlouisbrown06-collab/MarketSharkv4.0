@@ -5,6 +5,8 @@ from flask import Flask, render_template, request, session, jsonify, redirect, u
 import lib_ecom
 import lib_stocks
 import lib_events
+import lib_rivals
+import lib_daytrading
 
 app = Flask(__name__)
 app.secret_key = os.environ.get("SESSION_SECRET", "marketshark-dev-fallback")
@@ -47,6 +49,12 @@ def init_game():
     session["next_event_turn"] = random.randint(1, 3)   # turn when next event fires
     session["pending_summary"] = None
     session["pending_event"]   = None
+    session["rivals"]            = lib_rivals.init_rivals()
+    session["rival_ticker"]      = []
+    session["daytrading_stats"]    = lib_daytrading.init_daytrading_stats()
+    session["daytrading_positions"] = {}
+    session["intraday_prices"]     = {}
+    session["current_tick"]        = 0
     session.modified = True
 
 
@@ -117,6 +125,11 @@ def apply_goals(new_goals: list):
 
 @app.route("/")
 def index():
+    return render_template("welcome.html")
+
+
+@app.route("/game")
+def game():
     if "cash" not in session:
         init_game()
 
@@ -133,6 +146,13 @@ def index():
     pending_event   = session.pop("pending_event", None)
     session.modified = True
 
+    # --- Rival Leaderboard & Ticker ---
+    rivals = session.get("rivals", [])
+    leaderboard = lib_rivals.get_leaderboard(rivals, net_worth)
+    rival_ticker = session.get("rival_ticker", [])
+    if not rival_ticker:
+        rival_ticker = lib_rivals.get_ticker_feed(rivals)
+
     return render_template(
         "game.html",
         cash=session["cash"], net_worth=net_worth, inv_value=inv_value,
@@ -147,6 +167,7 @@ def index():
         active_events=session.get("active_events", []),
         pending_summary=pending_summary, pending_event=pending_event,
         starting_cash=STARTING_CASH,
+        leaderboard=leaderboard, rival_ticker=rival_ticker,
     )
 
 
@@ -261,6 +282,49 @@ def buy_inventory():
         "success": True, "cash": session["cash"], "qty_added": qty,
         "new_goals": [g["title"] for g in new_goals],
     })
+
+@app.route("/buy_pallet", methods=["POST"])
+def buy_pallet():
+    data = request.get_json(force=True)
+    pallet_id = data.get("pallet_id", "")
+    pallets = lib_ecom.MYSTERY_PALLETS
+    if pallet_id not in pallets:
+        return jsonify({"success": False, "msg": "Unknown pallet type."})
+    cost = pallets[pallet_id]["cost"]
+    if session.get("cash", 0) < cost:
+        return jsonify({"success": False, "msg": "Not enough cash!"})
+    session["cash"] -= cost
+    result = lib_ecom.open_pallet(pallet_id, catalog_df)
+    items = result["items"]
+    ultra_rare = result["ultra_rare"]
+    # Add items to inventory
+    inv = session.setdefault("inventory", {})
+    for item in items:
+        asin = item["asin"]
+        if asin in inv:
+            inv[asin]["qty"] = inv[asin].get("qty", 0) + 1
+        else:
+            inv[asin] = {
+                "title": item["title"],
+                "category": item["category"],
+                "wholesale_cost": item["wholesale_cost"],
+                "retail_price": item["retail_price"],
+                "qty": 1,
+                "img": item.get("img", ""),
+                "stars": item.get("stars", 4.0),
+                "reviews": item.get("reviews", 0),
+                "boughtInLastMonth": item.get("boughtInLastMonth", 0),
+                "marketing_budget": item.get("marketing_budget", 0)
+            }
+    session.modified = True
+    return jsonify({
+        "success": True,
+        "cash": session["cash"],
+        "items": items,
+        "ultra_rare": ultra_rare,
+        "pallet_name": pallets[pallet_id]["name"]
+    })
+
 
 
 @app.route("/update_listing", methods=["POST"])
@@ -424,9 +488,19 @@ def end_turn():
         "bonus_cash":      round(bonus_cash, 2),
     }
     session["pending_event"] = new_event
+
+    # --- Simulate AI Rival Turns ---
+    rivals = session.get("rivals", [])
+    if rivals:
+        ticker_msgs = lib_rivals.simulate_rival_turns(rivals, session.get("turn", 1))
+        session["rivals"] = rivals
+        # Keep last 10 ticker messages
+        existing_ticker = session.get("rival_ticker", [])
+        session["rival_ticker"] = (ticker_msgs + existing_ticker)[:10]
+
     session.modified = True
 
-    return jsonify({"success": True, "redirect": url_for("index")})
+    return jsonify({"success": True, "redirect": url_for("game")})
 
 
 @app.route("/api/active_events")
@@ -512,5 +586,264 @@ def reset():
     return redirect(url_for("index"))
 
 
+
+# ── Day Trading Routes ────────────────────────────────────────────────────────
+
+@app.route("/daytrading/init", methods=["POST"])
+def daytrading_init():
+    """Initialize intraday price data for all stocks."""
+    prices = get_stock_prices()
+    intraday = {}
+    current_prices = {}
+    
+    # Generate intraday prices for all stocks
+    for symbol, data in prices.items():
+        base_price = data["price"]
+        ticks = lib_daytrading.generate_intraday_prices(base_price, num_ticks=30)
+        intraday[symbol] = ticks
+        current_prices[symbol] = ticks[0]["price"] if ticks else base_price
+    
+    # Initialize session
+    session["intraday_prices"] = intraday
+    session["current_tick"] = 0
+    session["daytrading_positions"] = {}
+    session["daytrading_stats"] = lib_daytrading.init_daytrading_stats()
+    session.modified = True
+    
+    return jsonify({
+        "success": True,
+        "current_tick": 0,
+        "prices": current_prices,
+        "price_changes": {sym: 0 for sym in current_prices},
+        "positions": {},
+        "stats": {
+            "total_trades": 0,
+            "realized_pnl": 0.0
+        },
+        "history": [],
+        "cash": session.get("cash", 0)
+    })
+
+
+@app.route("/daytrading/tick", methods=["POST"])
+def daytrading_tick():
+    """Advance to next price tick."""
+    current_tick = session.get("current_tick", 0)
+    current_tick += 1
+    session["current_tick"] = current_tick
+    session.modified = True
+    
+    intraday = session.get("intraday_prices", {})
+    current_prices = {}
+    price_changes = {}
+    
+    # Calculate current prices and changes
+    for symbol, ticks in intraday.items():
+        current_price = lib_daytrading.get_current_tick_price(ticks, current_tick)
+        current_prices[symbol] = current_price
+        
+        # Calculate price change from previous tick
+        if current_tick > 0:
+            prev_price = lib_daytrading.get_current_tick_price(ticks, current_tick - 1)
+            price_changes[symbol] = round(current_price - prev_price, 2)
+        else:
+            price_changes[symbol] = 0
+    
+    # Get positions and stats
+    positions = session.get("daytrading_positions", {})
+    stats = session.get("daytrading_stats", lib_daytrading.init_daytrading_stats())
+    
+    # Check if session should end (30 ticks)
+    session_ended = current_tick >= 30
+    final_pnl = 0
+    
+    if session_ended:
+        # Calculate final P&L including unrealized positions
+        for symbol, pos in positions.items():
+            current_price = current_prices.get(symbol, 0)
+            pnl_data = lib_daytrading.calculate_position_pnl(pos, current_price)
+            final_pnl += pnl_data["unrealized_pnl"]
+        
+        final_pnl = round(stats.get("total_profit", 0) + final_pnl, 2)
+        
+        # Add final P&L to player cash
+        session["cash"] = round(session.get("cash", 0) + final_pnl, 2)
+        
+        # Reset day trading state
+        session["daytrading_positions"] = {}
+        session["intraday_prices"] = {}
+        session["current_tick"] = 0
+        session.modified = True
+    
+    return jsonify({
+        "success": True,
+        "current_tick": current_tick,
+        "prices": current_prices,
+        "price_changes": price_changes,
+        "positions": positions,
+        "stats": {
+            "total_trades": stats.get("total_trades", 0),
+            "realized_pnl": stats.get("total_profit", 0)
+        },
+        "history": stats.get("trade_history", []),
+        "cash": session.get("cash", 0),
+        "session_ended": session_ended,
+        "final_pnl": final_pnl if session_ended else 0
+    })
+
+
+@app.route("/daytrading/buy", methods=["POST"])
+def daytrading_buy():
+    """Execute a day trading buy order."""
+    data = request.get_json()
+    symbol = data.get("symbol")
+    quantity = int(data.get("quantity", 0))
+    
+    # Get current price
+    intraday = session.get("intraday_prices", {})
+    current_tick = session.get("current_tick", 0)
+    
+    if symbol not in intraday:
+        return jsonify({"success": False, "message": "Invalid symbol"})
+    
+    current_price = lib_daytrading.get_current_tick_price(intraday[symbol], current_tick)
+    cash = session.get("cash", 0)
+    
+    # Validate
+    valid, error = lib_daytrading.validate_buy_order(symbol, quantity, current_price, cash)
+    if not valid:
+        return jsonify({"success": False, "message": error})
+    
+    # Execute
+    result = lib_daytrading.execute_buy(symbol, quantity, current_price, cash)
+    session["cash"] = result["new_cash"]
+    
+    # Update positions
+    positions = session.get("daytrading_positions", {})
+    positions = lib_daytrading.add_to_position(positions, symbol, quantity, current_price)
+    session["daytrading_positions"] = positions
+    
+    # Update stats
+    stats = session.get("daytrading_stats", lib_daytrading.init_daytrading_stats())
+    result["tick"] = current_tick
+    stats = lib_daytrading.update_stats(stats, result)
+    session["daytrading_stats"] = stats
+    
+    # Get all current prices
+    current_prices = {}
+    for sym, ticks in intraday.items():
+        current_prices[sym] = lib_daytrading.get_current_tick_price(ticks, current_tick)
+    
+    session.modified = True
+    return jsonify({
+        "success": True,
+        "price": current_price,
+        "cash": session["cash"],
+        "positions": positions,
+        "prices": current_prices,
+        "stats": {
+            "total_trades": stats.get("total_trades", 0),
+            "realized_pnl": stats.get("total_profit", 0)
+        },
+        "history": stats.get("trade_history", [])
+    })
+
+
+@app.route("/daytrading/sell", methods=["POST"])
+def daytrading_sell():
+    """Execute a day trading sell order."""
+    data = request.get_json()
+    symbol = data.get("symbol")
+    quantity = int(data.get("quantity", 0))
+    
+    positions = session.get("daytrading_positions", {})
+    
+    if symbol not in positions:
+        return jsonify({"success": False, "message": "No position in this symbol"})
+    
+    position = positions[symbol]
+    
+    # Validate
+    valid, error = lib_daytrading.validate_sell_order(symbol, quantity, position["quantity"])
+    if not valid:
+        return jsonify({"success": False, "message": error})
+    
+    # Get current price
+    intraday = session.get("intraday_prices", {})
+    current_tick = session.get("current_tick", 0)
+    current_price = lib_daytrading.get_current_tick_price(intraday[symbol], current_tick)
+    
+    # Execute
+    cash = session.get("cash", 0)
+    avg_buy_price = position["avg_price"]
+    result = lib_daytrading.execute_sell(symbol, quantity, current_price, avg_buy_price, cash)
+    
+    session["cash"] = result["new_cash"]
+    
+    # Update positions
+    positions = lib_daytrading.remove_from_position(positions, symbol, quantity)
+    session["daytrading_positions"] = positions
+    
+    # Update stats
+    stats = session.get("daytrading_stats", lib_daytrading.init_daytrading_stats())
+    result["tick"] = current_tick
+    stats = lib_daytrading.update_stats(stats, result)
+    session["daytrading_stats"] = stats
+    
+    # Get all current prices
+    current_prices = {}
+    for sym, ticks in intraday.items():
+        current_prices[sym] = lib_daytrading.get_current_tick_price(ticks, current_tick)
+    
+    session.modified = True
+    return jsonify({
+        "success": True,
+        "price": current_price,
+        "cash": session["cash"],
+        "positions": positions,
+        "prices": current_prices,
+        "stats": {
+            "total_trades": stats.get("total_trades", 0),
+            "realized_pnl": stats.get("total_profit", 0)
+        },
+        "history": stats.get("trade_history", [])
+    })
+
+
+@app.route("/daytrading/status", methods=["GET"])
+def daytrading_status():
+    """Get current day trading status including positions and P&L."""
+    positions = session.get("daytrading_positions", {})
+    intraday = session.get("intraday_prices", {})
+    current_tick = session.get("current_tick", 0)
+    stats = session.get("daytrading_stats", lib_daytrading.init_daytrading_stats())
+    
+    # Calculate current P&L for each position
+    positions_with_pnl = {}
+    total_market_value = 0
+    total_unrealized_pnl = 0
+    
+    for symbol, pos in positions.items():
+        current_price = lib_daytrading.get_current_tick_price(intraday.get(symbol, []), current_tick)
+        pnl = lib_daytrading.calculate_position_pnl(pos, current_price)
+        
+        positions_with_pnl[symbol] = {
+            **pos,
+            **pnl,
+            "current_price": current_price
+        }
+        
+        total_market_value += pnl["market_value"]
+        total_unrealized_pnl += pnl["unrealized_pnl"]
+    
+    return jsonify({
+        "success": True,
+        "positions": positions_with_pnl,
+        "stats": stats,
+        "current_tick": current_tick,
+        "total_market_value": round(total_market_value, 2),
+        "total_unrealized_pnl": round(total_unrealized_pnl, 2),
+        "cash": session.get("cash", 0)
+    })
 if __name__ == "__main__":
     app.run(debug=True, host="0.0.0.0", port=5000)
